@@ -3,26 +3,149 @@
 
   function Step5Remarks({
     acr,
-    remarks,
-    remarkType,
+    remarks = "",
+    remarkType = { commendatory: false, adverse: false },
     onRemarksChange,
     onRemarkTypeChange,
     onSaveDraft,
     onPrev,
     onSubmit,
   }) {
+    const [attachmentFile, setAttachmentFile] = React.useState(null);
+    const [errors, setErrors] = React.useState({
+      remarkType: "",
+      attachment: "",
+    });
+
+    const [showConfirmModal, setShowConfirmModal] = React.useState(false);
+    const [password, setPassword] = React.useState("");
+    const [showPassword, setShowPassword] = React.useState(false);
+    const [passwordError, setPasswordError] = React.useState("");
+
+    const hasRemarksText = String(remarks || "").trim().length > 0;
+    const isAdverseSelected = Boolean(remarkType && remarkType.adverse);
+    const isCommendatorySelected = Boolean(
+      remarkType && remarkType.commendatory,
+    );
+
+    const clearError = (field) => {
+      setErrors((prev) => (prev[field] ? { ...prev, [field]: "" } : prev));
+    };
+
+    const handleRemarksInput = (val) => {
+      onRemarksChange(val);
+      if (!val.trim()) {
+        clearError("remarkType");
+      }
+    };
+
+    const handleCheckboxToggle = (key, checked) => {
+      const nextType = checked
+        ? {
+            commendatory: key === "commendatory",
+            adverse: key === "adverse",
+          }
+        : {
+            commendatory: false,
+            adverse: false,
+          };
+
+      onRemarkTypeChange(nextType);
+
+      if (nextType.commendatory || nextType.adverse) {
+        clearError("remarkType");
+      }
+      if (!nextType.adverse) {
+        clearError("attachment");
+      }
+    };
+
+    const handleFileChange = (e) => {
+      const file =
+        e.target.files && e.target.files[0] ? e.target.files[0] : null;
+      setAttachmentFile(file);
+      if (file) {
+        clearError("attachment");
+      }
+    };
+
+    const validateFields = () => {
+      const nextErrors = { remarkType: "", attachment: "" };
+
+      if (hasRemarksText && !isCommendatorySelected && !isAdverseSelected) {
+        nextErrors.remarkType = "মন্তব্যের ধরন নির্বাচন করুন";
+      }
+
+      if (isAdverseSelected && !attachmentFile) {
+        nextErrors.attachment =
+          "বিরূপ মন্তব্যের ক্ষেত্রে দালিলিক তথ্যপ্রমাণ সংযুক্ত করা আবশ্যক";
+      }
+
+      setErrors(nextErrors);
+      return !nextErrors.remarkType && !nextErrors.attachment;
+    };
+
+    const handleDraftSave = () => {
+      if (!validateFields()) return;
+      if (typeof onSaveDraft === "function") {
+        onSaveDraft({
+          remarks,
+          remarkType,
+          attachmentFile,
+        });
+      }
+    };
+
+    const handleOpenConfirmModal = () => {
+      if (!validateFields()) return;
+      setPassword("");
+      setShowPassword(false);
+      setPasswordError("");
+      setShowConfirmModal(true);
+    };
+
+    const handleCloseConfirmModal = () => {
+      setShowConfirmModal(false);
+      setPassword("");
+      setShowPassword(false);
+      setPasswordError("");
+    };
+
+    const handleConfirmSubmit = (e) => {
+      if (e && typeof e.preventDefault === "function") {
+        e.preventDefault();
+      }
+
+      if (!String(password || "").trim()) {
+        setPasswordError("অনুগ্রহ করে আপনার পাসওয়ার্ড লিখুন");
+        return;
+      }
+
+      setPasswordError("");
+      setShowConfirmModal(false);
+
+      if (typeof onSubmit === "function") {
+        onSubmit({
+          remarks,
+          remarkType,
+          attachmentFile,
+          password,
+        });
+      }
+    };
+
     return html`
       <div>
         <div className="mb-3">
           <label className="form-label small fw-bold">
-            ৪র্থ অংশে বর্ণিত হয়নি এমন বিষয়ে মন্তব্য (যদি থাকে) :
+            ৪র্থ অংশে বর্ণিত হয়নি এমন বিষয়ে মন্তব্য (যদি থাকে) :
           </label>
           <textarea
             className="form-control"
             rows="4"
             placeholder="মন্তব্য লিখুন"
             value=${remarks}
-            onChange=${(e) => onRemarksChange(e.target.value)}
+            onChange=${(e) => handleRemarksInput(e.target.value)}
           ></textarea>
         </div>
 
@@ -31,16 +154,13 @@
             className="form-check-input"
             type="checkbox"
             id="commendatory"
-            checked=${remarkType.commendatory}
+            checked=${isCommendatorySelected}
             onChange=${(e) =>
-              onRemarkTypeChange({
-                ...remarkType,
-                commendatory: e.target.checked,
-              })}
+              handleCheckboxToggle("commendatory", e.target.checked)}
           />
-          <label className="form-check-label small" htmlFor="commendatory"
-            >প্রশংসামূলক মন্তব্য</label
-          >
+          <label className="form-check-label small" htmlFor="commendatory">
+            প্রশংসামূলক মন্তব্য
+          </label>
         </div>
 
         <div className="form-check mb-2">
@@ -48,14 +168,20 @@
             className="form-check-input"
             type="checkbox"
             id="adverse"
-            checked=${remarkType.adverse}
-            onChange=${(e) =>
-              onRemarkTypeChange({ ...remarkType, adverse: e.target.checked })}
+            checked=${isAdverseSelected}
+            onChange=${(e) => handleCheckboxToggle("adverse", e.target.checked)}
           />
-          <label className="form-check-label small" htmlFor="adverse"
-            >বিরূপ মন্তব্য</label
-          >
+          <label className="form-check-label small" htmlFor="adverse">
+            বিরূপ মন্তব্য
+          </label>
         </div>
+
+        ${errors.remarkType &&
+        html`
+          <div className="text-danger small fw-semibold mb-2">
+            ${errors.remarkType}
+          </div>
+        `}
 
         <p className="text-muted small">
           *(বি. দ্র. : বিরূপ মন্তব্যের ক্ষেত্রে অনুশাসনমালার ৪.৩ নং অনুচ্ছেদ
@@ -63,9 +189,24 @@
         </p>
 
         <div className="mb-4" style=${{ maxWidth: 400 }}>
-          <label className="form-label small fw-bold">সংযুক্তি</label>
-          <input type="file" className="form-control form-control-sm" />
+          <label className="form-label small fw-bold">
+            সংযুক্তি
+            ${isAdverseSelected
+              ? html`<span className="text-danger">*</span>`
+              : ""}
+          </label>
+          <input
+            type="file"
+            className=${`form-control form-control-sm ${errors.attachment ? "is-invalid" : ""}`}
+            onChange=${handleFileChange}
+          />
           <div className="form-text small">ফাইলের সর্বোচ্চ সাইজ ৪ এমবি</div>
+          ${errors.attachment &&
+          html`
+            <div className="invalid-feedback d-block small">
+              ${errors.attachment}
+            </div>
+          `}
         </div>
 
         <div
@@ -81,21 +222,165 @@
         </div>
 
         <div className="d-flex justify-content-between mt-4 no-print">
-          <button className="btn btn-light border px-4" onClick=${onPrev}>
+          <button
+            type="button"
+            className="btn btn-light border px-4"
+            onClick=${onPrev}
+          >
             পূর্ববর্তী
           </button>
           <div className="d-flex gap-2">
             <button
+              type="button"
               className="btn btn-warning text-white px-4"
-              onClick=${onSaveDraft}
+              onClick=${handleDraftSave}
             >
               সংরক্ষণ করুন
             </button>
-            <button className="btn btn-primary px-4" onClick=${onSubmit}>
+            <button
+              type="button"
+              className="btn btn-primary px-4"
+              onClick=${handleOpenConfirmModal}
+            >
               প্রেরণ করুন
             </button>
           </div>
         </div>
+
+        ${showConfirmModal &&
+        html`
+          <div
+            className="modal fade show d-block"
+            tabindex="-1"
+            role="dialog"
+            aria-modal="true"
+            style=${{ backgroundColor: "rgba(15, 23, 42, 0.45)" }}
+            onClick=${handleCloseConfirmModal}
+          >
+            <div
+              className="modal-dialog modal-dialog-centered"
+              style=${{ maxWidth: 560 }}
+              onClick=${(e) => e.stopPropagation()}
+            >
+              <form
+                className="modal-content border-0 shadow-lg rounded-3 overflow-hidden"
+                onSubmit=${handleConfirmSubmit}
+              >
+                <div
+                  className="modal-header border-0 px-4 py-3 d-flex justify-content-between align-items-center w-100"
+                  style=${{ backgroundColor: "#f8fafc" }}
+                >
+                  <h6 className="modal-title fw-bold text-dark mb-0">
+                    নিশ্চিতকরণ
+                  </h6>
+                  <button
+                    type="button"
+                    className="btn d-flex align-items-center justify-content-center p-0 border-0 flex-shrink-0 ms-auto"
+                    aria-label="Close"
+                    onClick=${handleCloseConfirmModal}
+                    style=${{
+                      width: 34,
+                      height: 34,
+                      minWidth: 34,
+                      borderRadius: "8px",
+                      backgroundColor: "#fee2e2",
+                      color: "#ef4444",
+                    }}
+                  >
+                    <i className="bi bi-x-lg" style=${{ fontSize: "14px" }}></i>
+                  </button>
+                </div>
+
+                <div className="modal-body px-4 pt-4 pb-3 bg-white">
+                  <div className="text-center fw-bold text-secondary mb-4">
+                    এসিআর প্রেরণ করতে অনুগ্রহপূর্বক আপনার সঠিক পাসওয়ার্ডটি
+                    প্রদান করুন
+                  </div>
+
+                  <div className="mb-2">
+                    <label
+                      className="form-label small fw-semibold text-secondary mb-2"
+                    >
+                      পাসওয়ার্ড <span className="text-danger">*</span>
+                    </label>
+                    <div
+                      className=${`input-group border rounded-2 px-2 py-1 align-items-center ${
+                        passwordError
+                          ? "border-danger"
+                          : "border-secondary border-opacity-50"
+                      }`}
+                    >
+                      <span
+                        className="input-group-text bg-transparent border-0 text-secondary pe-2"
+                      >
+                        <i className="bi bi-key"></i>
+                      </span>
+                      <input
+                        type=${showPassword ? "text" : "password"}
+                        className="form-control border-0 shadow-none bg-transparent"
+                        placeholder="পাসওয়ার্ড লিখুন"
+                        value=${password}
+                        onChange=${(e) => {
+                          setPassword(e.target.value);
+                          if (passwordError) setPasswordError("");
+                        }}
+                        autofocus
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-link text-secondary border-0 text-decoration-none px-2"
+                        aria-label=${showPassword
+                          ? "পাসওয়ার্ড লুকান"
+                          : "পাসওয়ার্ড দেখুন"}
+                        onClick=${() => setShowPassword((prev) => !prev)}
+                      >
+                        <i
+                          className=${`bi ${
+                            showPassword ? "bi-eye" : "bi-eye-slash"
+                          }`}
+                        ></i>
+                      </button>
+                    </div>
+                    ${passwordError &&
+                    html`
+                      <div className="text-danger small mt-1">
+                        ${passwordError}
+                      </div>
+                    `}
+                  </div>
+                </div>
+
+                <div
+                  className="modal-footer border-0 px-4 py-3 bg-white d-flex justify-content-end gap-2"
+                >
+                  <button
+                    type="button"
+                    className="btn px-4 py-2 fw-semibold"
+                    style=${{
+                      backgroundColor: "#e2e8f0",
+                      color: "#475569",
+                      borderRadius: "8px",
+                    }}
+                    onClick=${handleCloseConfirmModal}
+                  >
+                    বন্ধ করুন
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn px-4 py-2 fw-semibold text-white"
+                    style=${{
+                      backgroundColor: "#05b36b",
+                      borderColor: "#05b36b",
+                      borderRadius: "8px",
+                    }}
+                  >
+                    প্রেরণ করুন
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `}
       </div>
     `;
   }

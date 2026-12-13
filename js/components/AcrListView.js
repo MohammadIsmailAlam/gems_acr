@@ -236,7 +236,6 @@
                                 <span
                                   className="badge bg-light text-dark border"
                                 >
-                                  নম্বর: ${data.toBnDigits(item.score || 92)}
                                 </span>
                               `}
                         </td>

@@ -5,6 +5,7 @@
   const {
     Sidebar,
     Topbar,
+    Dashboard,
     AcrListView,
     AcrFormHeader,
     Step1Medical,
@@ -16,15 +17,25 @@
 
   function App() {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+    // Page navigation: "home" | "review" | "countersign"
+    const [activePage, setActivePage] = useState("home");
+
+    // List tab: "incoming" | "evaluated"
     const [activeListTab, setActiveListTab] = useState("incoming");
-    const [incomingList, setIncomingList] = useState(data.INITIAL_INCOMING);
-    const [evaluatedList, setEvaluatedList] = useState(data.INITIAL_EVALUATED);
+
+    const [incomingList, setIncomingList] = useState(
+      data.INITIAL_INCOMING || [],
+    );
+    const [evaluatedList, setEvaluatedList] = useState(
+      data.INITIAL_EVALUATED || [],
+    );
 
     const [selectedAcr, setSelectedAcr] = useState(null);
     const [formStep, setFormStep] = useState(1);
+
     const [scores, setScores] = useState({});
     const [remarks, setRemarks] = useState("");
-
     const [remarkType, setRemarkType] = useState({
       commendatory: false,
       adverse: false,
@@ -32,7 +43,7 @@
 
     const [toastMsg, setToastMsg] = useState("");
 
-    // Read-only mode: all form inputs disabled
+    // Existing prototype read-only setting
     const isReadOnly = true;
 
     const notify = (msg) => {
@@ -40,19 +51,33 @@
       setTimeout(() => setToastMsg(""), 3000);
     };
 
+    const goToHome = () => {
+      setSelectedAcr(null);
+      setActivePage("home");
+    };
+
+    const goToReview = () => {
+      setSelectedAcr(null);
+      setActivePage("review");
+    };
+
+    const goToCountersign = () => {
+      setSelectedAcr(null);
+      setActivePage("countersign");
+    };
+
     const openAcrForm = (acr) => {
       setSelectedAcr(acr);
+      setActivePage("review");
       setFormStep(1);
 
       const initialScores = {};
-
       for (let i = 1; i <= 25; i++) {
         initialScores[i] = 4;
       }
 
       setScores(initialScores);
       setRemarks("");
-
       setRemarkType({
         commendatory: false,
         adverse: false,
@@ -65,15 +90,19 @@
       [scores],
     );
 
-    const handleFinalSubmit = () => {
-      if (isReadOnly) return;
+    const handleFinalSubmit = (payload = {}) => {
+      if (!selectedAcr) return;
 
       const completed = {
         ...selectedAcr,
-        status: "প্রতিস্বাক্ষরকারীর মূল্যায়নাধীন",
+        status: "প্রতিস্বাক্ষরকারীর মূল্যায়নাধীন",
         evalDate: "১৩/১২/২০২৬",
         evalTime: "১২:১৫ পিএম",
         score: totalScore,
+        scores,
+        remarks: payload.remarks !== undefined ? payload.remarks : remarks,
+        remarkType:
+          payload.remarkType !== undefined ? payload.remarkType : remarkType,
       };
 
       setIncomingList((prev) =>
@@ -82,12 +111,19 @@
         ),
       );
 
-      setEvaluatedList((prev) => [completed, ...prev]);
+      setEvaluatedList((prev) => [
+        completed,
+        ...prev.filter(
+          (x) => x.id !== completed.id || x.year !== completed.year,
+        ),
+      ]);
 
       setSelectedAcr(null);
+      setFormStep(1);
+      setActivePage("review");
       setActiveListTab("evaluated");
 
-      notify("এসিআর সফলভাবে মূল্যায়ন ও প্রেরণ করা হয়েছে!");
+      notify("এসিআর সফলভাবে মূল্যায়ন ও প্রেরণ করা হয়েছে!");
     };
 
     const stepTabs = [
@@ -97,6 +133,20 @@
       { step: 4, label: "৪র্থ অংশ" },
       { step: 5, label: "৫ম অংশ" },
     ];
+
+    const renderFallbackDashboard = () => html`
+      <div
+        className="d-flex flex-column align-items-center justify-content-center text-center"
+        style=${{ minHeight: "calc(100vh - 140px)" }}
+      >
+        <div
+          className="fw-bold"
+          style=${{ fontSize: "15px", color: "#2d3748" }}
+        >
+          এসিআর-এ আপনাকে স্বাগত!
+        </div>
+      </div>
+    `;
 
     return html`
       <div className="d-flex">
@@ -111,7 +161,6 @@
             >
               <div className="d-flex">
                 <div className="toast-body">${toastMsg}</div>
-
                 <button
                   type="button"
                   className="btn-close btn-close-white me-2 m-auto"
@@ -124,140 +173,163 @@
 
         <${Sidebar}
           collapsed=${sidebarCollapsed}
-          onToggle=${() => setSidebarCollapsed(!sidebarCollapsed)}
-          onGoHome=${() => setSelectedAcr(null)}
+          activePage=${activePage}
+          onToggle=${() => setSidebarCollapsed((prev) => !prev)}
+          onGoHome=${goToHome}
+          onGoReview=${goToReview}
+          onGoCountersign=${goToCountersign}
         />
 
         <div className="flex-grow-1 d-flex flex-column min-vh-100">
-          <${Topbar}
-            pendingCount=${incomingList.length}
-            onGoHome=${() => setSelectedAcr(null)}
-          />
+          <${Topbar} pendingCount=${incomingList.length} onGoHome=${goToHome} />
 
           <main className="p-4 flex-grow-1">
-            ${!selectedAcr
-              ? html`
-                  <${AcrListView}
-                    activeTab=${activeListTab}
-                    onTabChange=${setActiveListTab}
-                    incomingList=${incomingList}
-                    evaluatedList=${evaluatedList}
-                    onSelectAcr=${openAcrForm}
-                  />
-                `
-              : html`
-                  <div>
-                    <div
-                      className="d-flex justify-content-between align-items-center mb-3 no-print"
+            ${activePage === "home" &&
+            (typeof Dashboard === "function"
+              ? html`<${Dashboard} />`
+              : renderFallbackDashboard())}
+            ${activePage === "review" &&
+            !selectedAcr &&
+            html`
+              <${AcrListView}
+                activeTab=${activeListTab}
+                onTabChange=${setActiveListTab}
+                incomingList=${incomingList}
+                evaluatedList=${evaluatedList}
+                onSelectAcr=${openAcrForm}
+              />
+            `}
+            ${activePage === "countersign" &&
+            html`
+              <div className="card border-0 shadow-sm">
+                <div className="card-body p-4">
+                  <h5 className="fw-bold mb-2">
+                    প্রতিস্বাক্ষরকারীর পর্যালোচনা
+                  </h5>
+                  <p className="text-muted small mb-0">
+                    এই মেনুর কার্যক্রম পরবর্তীতে যুক্ত করা হবে।
+                  </p>
+                </div>
+              </div>
+            `}
+            ${activePage === "review" &&
+            selectedAcr &&
+            html`
+              <div>
+                <div
+                  className="d-flex justify-content-between align-items-center mb-3 no-print"
+                >
+                  <button
+                    className="btn btn-link text-decoration-none text-dark fw-bold p-0"
+                    onClick=${() => setSelectedAcr(null)}
+                  >
+                    <i className="bi bi-arrow-left me-2"></i>
+                    এসিআর আবেদন ফর্ম
+                  </button>
+
+                  ${formStep === 5 &&
+                  html`
+                    <button
+                      className="btn btn-sm btn-primary"
+                      onClick=${() => window.print()}
                     >
-                      <button
-                        className="btn btn-link text-decoration-none text-dark fw-bold p-0"
-                        onClick=${() => setSelectedAcr(null)}
-                      >
-                        <i className="bi bi-arrow-left me-2"></i>
-                        এসিআর আবেদন ফর্ম
-                      </button>
+                      <i className="bi bi-printer me-1"></i>
+                      প্রিন্ট
+                    </button>
+                  `}
+                </div>
 
-                      ${formStep === 5 &&
-                      html`
-                        <button
-                          className="btn btn-sm btn-primary"
-                          onClick=${() => window.print()}
-                        >
-                          <i className="bi bi-printer me-1"></i>
-                          প্রিন্ট
-                        </button>
-                      `}
-                    </div>
+                <${AcrFormHeader} acr=${selectedAcr} />
 
-                    <${AcrFormHeader} acr=${selectedAcr} />
-
-                    <div className="card border-0 shadow-sm">
-                      <div
-                        className="card-header bg-white border-bottom pt-2 pb-0 no-print"
-                      >
-                        <ul className="nav nav-tabs gems-tabs">
-                          ${stepTabs.map(
-                            (tab) => html`
-                              <li className="nav-item" key=${tab.step}>
-                                <button
-                                  className=${`nav-link ${
-                                    formStep === tab.step ? "active" : ""
-                                  }`}
-                                  onClick=${() => setFormStep(tab.step)}
-                                >
-                                  ${tab.label}
-                                </button>
-                              </li>
-                            `,
-                          )}
-                        </ul>
-                      </div>
-
-                      <div className="card-body p-4">
-                        ${formStep === 1 &&
-                        html`
-                          <${Step1Medical}
-                            acr=${selectedAcr}
-                            isReadOnly=${isReadOnly}
-                            onNext=${() => setFormStep(2)}
-                          />
-                        `}
-                        ${formStep === 2 &&
-                        html`
-                          <${Step2Officers}
-                            acr=${selectedAcr}
-                            isReadOnly=${isReadOnly}
-                            onPrev=${() => setFormStep(1)}
-                            onNext=${() => setFormStep(3)}
-                          />
-                        `}
-                        ${formStep === 3 &&
-                        html`
-                          <${Step3Personal}
-                            acr=${selectedAcr}
-                            isReadOnly=${isReadOnly}
-                            onPrev=${() => setFormStep(2)}
-                            onNext=${() => setFormStep(4)}
-                          />
-                        `}
-                        ${formStep === 4 &&
-                        html`
-                          <${Step4Evaluation}
-                            scores=${scores}
-                            totalScore=${totalScore}
-                            onScoreSelect=${(idx, val) =>
-                              setScores((prev) => ({ ...prev, [idx]: val }))}
-                            onBulkSelect=${(val) => {
-                              const updated = {};
-                              for (let i = 1; i <= 25; i++) updated[i] = val;
-                              setScores(updated);
-                            }}
-                            onSaveDraft=${() =>
-                              notify("খসড়া সংরক্ষণ করা হয়েছে")}
-                            onPrev=${() => setFormStep(3)}
-                            onNext=${() => setFormStep(5)}
-                          />
-                        `}
-                        ${formStep === 5 &&
-                        html`
-                          <${Step5Remarks}
-                            acr=${selectedAcr}
-                            remarks=${remarks}
-                            remarkType=${remarkType}
-                            isReadOnly=${isReadOnly}
-                            onRemarksChange=${setRemarks}
-                            onRemarkTypeChange=${setRemarkType}
-                            onSaveDraft=${() =>
-                              !isReadOnly && notify("তথ্য সংরক্ষণ করা হয়েছে")}
-                            onPrev=${() => setFormStep(4)}
-                            onSubmit=${handleFinalSubmit}
-                          />
-                        `}
-                      </div>
-                    </div>
+                <div className="card border-0 shadow-sm">
+                  <div
+                    className="card-header bg-white border-bottom pt-2 pb-0 no-print"
+                  >
+                    <ul className="nav nav-tabs gems-tabs">
+                      ${stepTabs.map(
+                        (tab) => html`
+                          <li className="nav-item" key=${tab.step}>
+                            <button
+                              className=${`nav-link ${
+                                formStep === tab.step ? "active" : ""
+                              }`}
+                              onClick=${() => setFormStep(tab.step)}
+                            >
+                              ${tab.label}
+                            </button>
+                          </li>
+                        `,
+                      )}
+                    </ul>
                   </div>
-                `}
+
+                  <div className="card-body p-4">
+                    ${formStep === 1 &&
+                    html`
+                      <${Step1Medical}
+                        acr=${selectedAcr}
+                        isReadOnly=${isReadOnly}
+                        onNext=${() => setFormStep(2)}
+                      />
+                    `}
+                    ${formStep === 2 &&
+                    html`
+                      <${Step2Officers}
+                        acr=${selectedAcr}
+                        isReadOnly=${isReadOnly}
+                        onPrev=${() => setFormStep(1)}
+                        onNext=${() => setFormStep(3)}
+                      />
+                    `}
+                    ${formStep === 3 &&
+                    html`
+                      <${Step3Personal}
+                        acr=${selectedAcr}
+                        isReadOnly=${isReadOnly}
+                        onPrev=${() => setFormStep(2)}
+                        onNext=${() => setFormStep(4)}
+                      />
+                    `}
+                    ${formStep === 4 &&
+                    html`
+                      <${Step4Evaluation}
+                        scores=${scores}
+                        totalScore=${totalScore}
+                        onScoreSelect=${(idx, val) =>
+                          setScores((prev) => ({
+                            ...prev,
+                            [idx]: val,
+                          }))}
+                        onBulkSelect=${(val) => {
+                          const updated = {};
+                          for (let i = 1; i <= 25; i++) {
+                            updated[i] = val;
+                          }
+                          setScores(updated);
+                        }}
+                        onSaveDraft=${() => notify("খসড়া সংরক্ষণ করা হয়েছে")}
+                        onPrev=${() => setFormStep(3)}
+                        onNext=${() => setFormStep(5)}
+                      />
+                    `}
+                    ${formStep === 5 &&
+                    html`
+                      <${Step5Remarks}
+                        acr=${selectedAcr}
+                        remarks=${remarks}
+                        remarkType=${remarkType}
+                        isReadOnly=${isReadOnly}
+                        onRemarksChange=${setRemarks}
+                        onRemarkTypeChange=${setRemarkType}
+                        onSaveDraft=${() => notify("তথ্য সংরক্ষণ করা হয়েছে")}
+                        onPrev=${() => setFormStep(4)}
+                        onSubmit=${handleFinalSubmit}
+                      />
+                    `}
+                  </div>
+                </div>
+              </div>
+            `}
           </main>
         </div>
       </div>
@@ -265,6 +337,5 @@
   }
 
   const root = ReactDOM.createRoot(document.getElementById("root"));
-
   root.render(html`<${App} />`);
 })();
