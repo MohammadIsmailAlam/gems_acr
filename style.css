@@ -1,0 +1,178 @@
+:root {
+  --gems-sidebar-bg: #0f293a;
+  --gems-sidebar-active: #0095e8;
+  --gems-primary: #0095e8;
+  --gems-bg: #f5f8fa;
+}
+
+body {
+  font-family: "Noto Sans Bengali", sans-serif;
+  background-color: var(--gems-bg);
+  color: #3f4254;
+  font-size: 14px;
+}
+
+/* Sidebar */
+.gems-sidebar {
+  width: 250px;
+  min-height: 100vh;
+  background-color: var(--gems-sidebar-bg);
+  color: #a2a5b9;
+  transition: width 0.25s;
+}
+.gems-sidebar.collapsed {
+  width: 70px;
+}
+.gems-sidebar .nav-link {
+  color: #b5b5c3;
+  padding: 11px 18px;
+  border-radius: 4px;
+  margin: 2px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.gems-sidebar .nav-link:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+.gems-sidebar .nav-link.active {
+  background-color: var(--gems-sidebar-active);
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Top Navbar */
+.gems-topbar {
+  height: 60px;
+  background: #ffffff;
+  border-bottom: 1px solid #eff2f5;
+}
+
+/* Tabs */
+.gems-tabs .nav-link {
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #7e8299;
+  font-weight: 600;
+  padding: 12px 20px;
+}
+.gems-tabs .nav-link.active {
+  color: var(--gems-primary);
+  border-bottom-color: var(--gems-primary);
+  background: transparent;
+}
+
+/* Status Badges */
+.badge-pending {
+  background-color: #fff8dd;
+  color: #f6b100;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+.badge-evaluated {
+  background-color: #e8fff3;
+  color: #1bc5bd;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+/* Step 3 Personal Info Table */
+.step3-info-table {
+  width: 100%;
+  table-layout: fixed;
+  margin-bottom: 24px;
+}
+.step3-info-table .step3-label-col {
+  width: 38% !important;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.step3-info-table td:last-child {
+  width: 62%;
+  padding-left: 8px;
+  white-space: normal;
+}
+.step3-info-table td {
+  vertical-align: middle;
+  line-height: 1.6;
+}
+
+/* Step 4 Evaluation Matrix */
+.step4-table {
+  border-color: #cbd5e1;
+}
+.step4-table th,
+.step4-table td {
+  border-color: #cbd5e1;
+  padding: 11px 14px;
+  font-size: 13px;
+}
+.step4-table thead th {
+  background-color: #f8fafc;
+  color: #334155;
+  font-weight: 600;
+}
+.step4-section-row td {
+  background-color: #e9ecef;
+  color: #1e293b;
+  padding: 9px 14px;
+}
+
+/* Step 4 - Rounded Score Circles */
+.step4-table .score-circle {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  box-sizing: border-box !important; /* Prevents padding from breaking the circle */
+  border-radius: 50% !important;
+  border: 1px solid #93c5fd !important; /* Light blue border */
+  background-color: transparent !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  color: #1e293b !important;
+  transition: all 0.15s ease !important;
+  user-select: none !important;
+  padding: 0 !important; /* Resets padding to keep numbers centered */
+  margin: 0 2px !important; /* Slight gap between circles */
+  line-height: 1 !important;
+}
+
+.step4-table .score-circle:hover {
+  border-color: var(--gems-primary) !important;
+  color: var(--gems-primary) !important;
+}
+
+/* Solid blue fill for selected */
+.step4-table .score-circle.selected {
+  background-color: var(--gems-primary) !important;
+  border-color: var(--gems-primary) !important;
+  color: #ffffff !important;
+}
+
+/* Solid green fill for bulk selected */
+.step4-table .score-circle.selected-green {
+  background-color: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #ffffff !important;
+}
+
+/* Print optimization for Part 5 Print button */
+@media print {
+  .gems-sidebar,
+  .gems-topbar,
+  .no-print {
+    display: none !important;
+  }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
