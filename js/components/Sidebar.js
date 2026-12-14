@@ -23,7 +23,7 @@
         onClick: onGoReview,
       },
       {
-        icon: "bi-pen",
+        icon: "bi-list-check",
         label: "প্রতিস্বাক্ষরকারীর পর্যালোচনা",
         page: "countersign",
         onClick: onGoCountersign,
