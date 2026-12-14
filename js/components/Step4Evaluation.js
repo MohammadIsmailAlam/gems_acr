@@ -73,7 +73,10 @@
     }) => html`
       <div className="d-flex justify-content-center gap-2">
         ${[4, 3, 2, 1].map((val) => {
-          const isSelected = Number(selectedVal) === val;
+          const isSelected =
+            selectedVal !== undefined &&
+            selectedVal !== null &&
+            Number(selectedVal) === val;
 
           const baseStyle = {
             width: "34px",
