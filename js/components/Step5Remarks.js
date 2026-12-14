@@ -3,6 +3,7 @@
 
   function Step5Remarks({
     acr,
+    totalScore = 0,
     remarks = "",
     remarkType = { commendatory: false, adverse: false },
     attachmentFile = null,
@@ -15,6 +16,7 @@
     onSubmit,
   }) {
     const [errors, setErrors] = React.useState({
+      remarks: "",
       remarkType: "",
       attachment: "",
     });
@@ -23,6 +25,17 @@
     const [password, setPassword] = React.useState("");
     const [showPassword, setShowPassword] = React.useState(false);
     const [passwordError, setPasswordError] = React.useState("");
+
+    const isBelowThreshold = Number(totalScore) < 70;
+
+    React.useEffect(() => {
+      if (isReadOnly) return;
+      if (isBelowThreshold && !(remarkType && remarkType.adverse)) {
+        if (typeof onRemarkTypeChange === "function") {
+          onRemarkTypeChange({ commendatory: false, adverse: true });
+        }
+      }
+    }, [isBelowThreshold, isReadOnly, remarkType, onRemarkTypeChange]);
 
     const attachmentUrl = React.useMemo(
       () => (attachmentFile ? URL.createObjectURL(attachmentFile) : ""),
@@ -37,9 +50,11 @@
     );
 
     const hasRemarksText = String(remarks || "").trim().length > 0;
-    const isAdverseSelected = Boolean(remarkType && remarkType.adverse);
+    const isAdverseSelected = Boolean(
+      (remarkType && remarkType.adverse) || (!isReadOnly && isBelowThreshold),
+    );
     const isCommendatorySelected = Boolean(
-      remarkType && remarkType.commendatory,
+      remarkType && remarkType.commendatory && !isBelowThreshold,
     );
 
     const clearError = (field) => {
@@ -49,13 +64,19 @@
     const handleRemarksInput = (val) => {
       if (isReadOnly) return;
       onRemarksChange(val);
-      if (!val.trim()) {
+      if (val.trim()) {
+        clearError("remarks");
+      } else {
         clearError("remarkType");
       }
     };
 
     const handleCheckboxToggle = (key, checked) => {
       if (isReadOnly) return;
+
+      if (isBelowThreshold && key === "adverse" && !checked) {
+        return;
+      }
 
       const nextType = checked
         ? {
@@ -64,7 +85,7 @@
           }
         : {
             commendatory: false,
-            adverse: false,
+            adverse: isBelowThreshold,
           };
 
       onRemarkTypeChange(nextType);
@@ -74,6 +95,7 @@
       }
       if (!nextType.adverse) {
         clearError("attachment");
+        clearError("remarks");
       }
     };
 
@@ -87,7 +109,11 @@
     };
 
     const validateFields = () => {
-      const nextErrors = { remarkType: "", attachment: "" };
+      const nextErrors = { remarks: "", remarkType: "", attachment: "" };
+
+      if (isAdverseSelected && !hasRemarksText) {
+        nextErrors.remarks = "বিরূপ মন্তব্যের ক্ষেত্রে মন্তব্য লেখা আবশ্যক";
+      }
 
       if (hasRemarksText && !isCommendatorySelected && !isAdverseSelected) {
         nextErrors.remarkType = "মন্তব্যের ধরন নির্বাচন করুন";
@@ -99,7 +125,9 @@
       }
 
       setErrors(nextErrors);
-      return !nextErrors.remarkType && !nextErrors.attachment;
+      return (
+        !nextErrors.remarks && !nextErrors.remarkType && !nextErrors.attachment
+      );
     };
 
     const handleDraftSave = () => {
@@ -156,24 +184,33 @@
         <div className="mb-3">
           <label className="form-label">
             ৪র্থ অংশে বর্ণিত হয়নি এমন বিষয়ে মন্তব্য (যদি থাকে) :
+            ${!isReadOnly &&
+            isAdverseSelected &&
+            html`<span className="text-danger ms-1">*</span>`}
           </label>
           <textarea
-            className="form-control"
+            className=${`form-control ${errors.remarks ? "is-invalid" : ""}`}
             rows="4"
             placeholder=${isReadOnly ? "" : "মন্তব্য লিখুন"}
             value=${remarks}
             readonly=${isReadOnly}
             onChange=${(e) => handleRemarksInput(e.target.value)}
           ></textarea>
+          ${errors.remarks &&
+          html`
+            <div className="invalid-feedback d-block small">
+              ${errors.remarks}
+            </div>
+          `}
         </div>
 
         <div className="form-check mb-2">
           <input
-            className="form-check-input "
+            className="form-check-input"
             type="checkbox"
             id="commendatory"
             checked=${isCommendatorySelected}
-            disabled=${isReadOnly}
+            disabled=${isReadOnly || isBelowThreshold}
             onChange=${(e) =>
               handleCheckboxToggle("commendatory", e.target.checked)}
           />
@@ -188,7 +225,7 @@
             type="checkbox"
             id="adverse"
             checked=${isAdverseSelected}
-            disabled=${isReadOnly}
+            disabled=${isReadOnly || isBelowThreshold}
             onChange=${(e) => handleCheckboxToggle("adverse", e.target.checked)}
           />
           <label className="form-check-label" htmlFor="adverse">
@@ -203,7 +240,7 @@
           </div>
         `}
 
-        <p className="text-muted small">
+        <p className="text-muted">
           *(বি. দ্র. : বিরূপ মন্তব্যের ক্ষেত্রে অনুশাসনমালার ৪.৩ নং অনুচ্ছেদ
           অনুসরণপূর্বক সতর্কীকরণ নোটিশসহ দালিলিক তথ্যপ্রমাণ সংযুক্ত করতে হবে)
         </p>

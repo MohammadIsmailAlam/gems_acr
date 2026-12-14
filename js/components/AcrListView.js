@@ -155,8 +155,8 @@
 
           <div className="card-body p-0">
             <div className="table-responsive">
-              <table className="table table-hover align-middle mb-0">
-                <thead className="table-light text-muted">
+              <table className="table align-middle mt-2 mb-0 acr-list-table">
+                <thead className="text-muted">
                   <tr>
                     <th className="ps-4">ক্রমিক</th>
                     <th>নাম (পরিচিতি নম্বর) ও পদ</th>
@@ -183,13 +183,13 @@
                         <td>
                           <div className="d-flex align-items-center gap-2">
                             <div
-                              className="rounded bg-primary bg-opacity-10 text-primary  d-flex align-items-center justify-content-center"
+                              className="rounded bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center"
                               style=${{ width: 38, height: 38 }}
                             >
                               ${item.name.charAt(0)}
                             </div>
                             <div>
-                              <div className=" text-dark">
+                              <div className="text-dark">
                                 ${item.name} (${item.id})
                               </div>
                               <div className="text-muted small">
@@ -271,7 +271,7 @@
                                     }}
                                   >
                                     <i className="bi bi-book text-primary"></i>
-                                    <span> বিস্তারিত </span>
+                                    <span className="small"> বিস্তারিত </span>
                                   </button>
                                 </li>
                               </ul>

@@ -60,6 +60,11 @@ body {
   font-weight: 500;
 }
 
+.acr-list-table th,
+.acr-list-table td {
+  font-weight: 400 !important;
+}
+
 /* Fixed Top Navbar */
 .gems-topbar {
   height: 60px;

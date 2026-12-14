@@ -17,35 +17,41 @@
               </div>
               <div>
                 <h6 className="fw-bold text-primary mb-1">${acr.name}</h6>
-                <div className="small text-muted">
+                <div className="text-muted">
                   <i className="bi bi-briefcase me-1"></i> ${acr.designation},
                   ${acr.ministry}
                 </div>
-                <div className="small text-muted">
+                <div className="text-muted">
                   <i className="bi bi-envelope me-1"></i> ${acr.email}
                 </div>
-                <div className="small text-muted">
+                <div className="text-muted">
                   <i className="bi bi-telephone me-1"></i> ${acr.phone} |
                   পরিচিতি: ${acr.id}
                 </div>
               </div>
             </div>
-            <div className="col-md-5 ps-md-4 mt-3 mt-md-0 small">
-              <div className="d-flex justify-content-between mb-1">
-                <span className="text-muted">এসিআর বছর :</span>
-                <strong>${acr.year}</strong>
-              </div>
-              <div className="d-flex justify-content-between mb-1">
-                <span className="text-muted">এসিআর সময়কাল :</span>
-                <strong>${acr.period}</strong>
-              </div>
-              <div className="d-flex justify-content-between mb-1">
-                <span className="text-muted">এসিআর ধরণ :</span>
-                <strong>${acr.type}</strong>
-              </div>
-              <div className="d-flex justify-content-between">
-                <span className="text-muted">এসিআর প্রযোজ্য :</span>
-                <strong>হ্যাঁ</strong>
+            <div className="col-md-5 ps-md-4 mt-3 mt-md-0">
+              <div className="d-flex justify-content-center">
+                <div style=${{ minWidth: "280px" }}>
+                  ${[
+                    ["এসিআর বছর :", acr.year],
+                    ["এসিআর সময়কাল :", acr.period],
+                    ["এসিআর ধরণ :", acr.type],
+                    ["এসিআর প্রযোজ্য :", "হ্যাঁ"],
+                  ].map(
+                    ([label, value]) => html`
+                      <div className="d-flex mb-1">
+                        <span
+                          className="text-muted"
+                          style=${{ width: "125px" }}
+                        >
+                          ${label}
+                        </span>
+                        <strong>${value}</strong>
+                      </div>
+                    `,
+                  )}
+                </div>
               </div>
             </div>
           </div>

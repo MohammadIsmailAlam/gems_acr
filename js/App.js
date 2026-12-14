@@ -356,6 +356,7 @@
                     html`
                       <${Step5Remarks}
                         acr=${selectedAcr}
+                        totalScore=${totalScore}
                         remarks=${remarks}
                         remarkType=${remarkType}
                         attachmentFile=${attachmentFile}
