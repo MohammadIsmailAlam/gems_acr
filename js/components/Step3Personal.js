@@ -5,7 +5,7 @@
     const prefixes = ["ক)", "খ)", "গ)", "ঘ)", "ঙ)"];
 
     const infoRows = [
-      { label: "১। নাম", value: acr.name, bold: true },
+      { label: "১। নাম", value: acr.name },
       { label: "২। পিতার নাম", value: acr.personal.father },
       { label: "৩। মাতার নাম", value: acr.personal.mother },
       { label: "৪। জন্মতারিখ", value: acr.personal.dob },
