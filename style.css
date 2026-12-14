@@ -64,6 +64,10 @@ body {
 .acr-list-table td {
   font-weight: 400 !important;
 }
+.acr-list-table tbody tr:last-child td,
+.acr-list-table tbody tr:last-child th {
+  border-bottom: none !important;
+}
 
 /* Fixed Top Navbar */
 .gems-topbar {
