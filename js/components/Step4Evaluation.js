@@ -1,9 +1,22 @@
 (function () {
   const { html, data } = window.GEMS;
 
+  const toBengaliWordsOnly = (num) => {
+    const raw =
+      typeof data.numberToBengaliWords === "function"
+        ? String(data.numberToBengaliWords(num) || "")
+        : "";
+
+    return raw
+      .replace(/[0-9০-৯()\-–—:]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  };
+
   function Step4Evaluation({
     scores = {},
     totalScore = 0,
+    isReadOnly = false,
     onScoreSelect,
     onBulkSelect,
     onSaveDraft,
@@ -15,13 +28,14 @@
     const perfStartIndex = 1 + personalItems.length;
 
     const applyScore = (qNum, val) => {
+      if (isReadOnly) return;
       if (typeof onScoreSelect === "function") {
         onScoreSelect(qNum, val);
       }
     };
 
-    // Applies the selected mark to BOTH ব্যক্তিগত বৈশিষ্ট্য and কার্যসম্পাদন items
     const handleAllSectionsBulkSelect = (val) => {
+      if (isReadOnly) return;
       if (typeof onBulkSelect === "function") {
         onBulkSelect(val);
         return;
@@ -59,7 +73,7 @@
     }) => html`
       <div className="d-flex justify-content-center gap-2">
         ${[4, 3, 2, 1].map((val) => {
-          const isSelected = selectedVal === val;
+          const isSelected = Number(selectedVal) === val;
 
           const baseStyle = {
             width: "34px",
@@ -69,7 +83,7 @@
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            cursor: "pointer",
+            cursor: isReadOnly ? "default" : "pointer",
             fontWeight: "600",
             fontSize: "14px",
             lineHeight: "1",
@@ -77,6 +91,7 @@
             boxSizing: "border-box",
             userSelect: "none",
             transition: "all 0.15s ease",
+            opacity: isReadOnly && !isSelected ? 0.65 : 1,
           };
 
           const unselectedStyle = {
@@ -109,13 +124,16 @@
             <span
               key=${val}
               role="button"
-              tabIndex="0"
+              tabIndex=${isReadOnly ? "-1" : "0"}
               aria-pressed=${isSelected}
+              aria-disabled=${isReadOnly}
               title=${`${ariaLabelPrefix ? ariaLabelPrefix + " - " : ""}${data.toBnDigits(val)}`}
               style=${finalStyle}
-              onClick=${() => onSelect(val)}
+              onClick=${() => {
+                if (!isReadOnly) onSelect(val);
+              }}
               onKeyDown=${(e) => {
-                if (e.key === "Enter" || e.key === " ") {
+                if (!isReadOnly && (e.key === "Enter" || e.key === " ")) {
                   e.preventDefault();
                   onSelect(val);
                 }
@@ -161,7 +179,6 @@
               </tr>
             </thead>
             <tbody>
-              <!-- ব্যক্তিগত বৈশিষ্ট্য Section Header (applies to both sections) -->
               <tr className="step4-section-row">
                 <td colspan="2" className="text-center fw-bold">
                   ব্যক্তিগত বৈশিষ্ট্য
@@ -177,7 +194,6 @@
               </tr>
               ${renderCriteriaRows(personalItems, 1)}
 
-              <!-- কার্যসম্পাদন Section Header (no number buttons) -->
               <tr className="step4-section-row">
                 <td colspan="3" className="text-center fw-bold">
                   কার্যসম্পাদন
@@ -233,7 +249,7 @@
                 <tr>
                   <td className="fw-bold">কথায়</td>
                   <td colspan="5" className="fw-semibold text-start ps-3">
-                    ${data.numberToBengaliWords(totalScore)}
+                    ${toBengaliWordsOnly(totalScore)}
                   </td>
                 </tr>
               </tbody>
@@ -251,19 +267,22 @@
             পূর্ববর্তী
           </button>
           <div className="d-flex gap-2">
-            <button
-              type="button"
-              className="btn btn-warning text-white px-4"
-              onClick=${onSaveDraft}
-            >
-              সংরক্ষণ করুন
-            </button>
+            ${!isReadOnly &&
+            html`
+              <button
+                type="button"
+                className="btn btn-warning text-white px-4"
+                onClick=${onSaveDraft}
+              >
+                সংরক্ষণ করুন
+              </button>
+            `}
             <button
               type="button"
               className="btn btn-primary px-4"
               onClick=${onNext}
             >
-              সংরক্ষণ ও পরবর্তী
+              ${isReadOnly ? "পরবর্তী" : "সংরক্ষণ ও পরবর্তী"}
             </button>
           </div>
         </div>

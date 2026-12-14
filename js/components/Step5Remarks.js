@@ -5,13 +5,15 @@
     acr,
     remarks = "",
     remarkType = { commendatory: false, adverse: false },
+    attachmentFile = null,
+    isReadOnly = false,
     onRemarksChange,
     onRemarkTypeChange,
+    onAttachmentChange,
     onSaveDraft,
     onPrev,
     onSubmit,
   }) {
-    const [attachmentFile, setAttachmentFile] = React.useState(null);
     const [errors, setErrors] = React.useState({
       remarkType: "",
       attachment: "",
@@ -21,6 +23,18 @@
     const [password, setPassword] = React.useState("");
     const [showPassword, setShowPassword] = React.useState(false);
     const [passwordError, setPasswordError] = React.useState("");
+
+    const attachmentUrl = React.useMemo(
+      () => (attachmentFile ? URL.createObjectURL(attachmentFile) : ""),
+      [attachmentFile],
+    );
+
+    React.useEffect(
+      () => () => {
+        if (attachmentUrl) URL.revokeObjectURL(attachmentUrl);
+      },
+      [attachmentUrl],
+    );
 
     const hasRemarksText = String(remarks || "").trim().length > 0;
     const isAdverseSelected = Boolean(remarkType && remarkType.adverse);
@@ -33,6 +47,7 @@
     };
 
     const handleRemarksInput = (val) => {
+      if (isReadOnly) return;
       onRemarksChange(val);
       if (!val.trim()) {
         clearError("remarkType");
@@ -40,6 +55,8 @@
     };
 
     const handleCheckboxToggle = (key, checked) => {
+      if (isReadOnly) return;
+
       const nextType = checked
         ? {
             commendatory: key === "commendatory",
@@ -63,7 +80,7 @@
     const handleFileChange = (e) => {
       const file =
         e.target.files && e.target.files[0] ? e.target.files[0] : null;
-      setAttachmentFile(file);
+      onAttachmentChange(file);
       if (file) {
         clearError("attachment");
       }
@@ -137,28 +154,30 @@
     return html`
       <div>
         <div className="mb-3">
-          <label className="form-label small fw-bold">
+          <label className="form-label">
             ৪র্থ অংশে বর্ণিত হয়নি এমন বিষয়ে মন্তব্য (যদি থাকে) :
           </label>
           <textarea
             className="form-control"
             rows="4"
-            placeholder="মন্তব্য লিখুন"
+            placeholder=${isReadOnly ? "" : "মন্তব্য লিখুন"}
             value=${remarks}
+            readonly=${isReadOnly}
             onChange=${(e) => handleRemarksInput(e.target.value)}
           ></textarea>
         </div>
 
         <div className="form-check mb-2">
           <input
-            className="form-check-input"
+            className="form-check-input "
             type="checkbox"
             id="commendatory"
             checked=${isCommendatorySelected}
+            disabled=${isReadOnly}
             onChange=${(e) =>
               handleCheckboxToggle("commendatory", e.target.checked)}
           />
-          <label className="form-check-label small" htmlFor="commendatory">
+          <label className="form-check-label" htmlFor="commendatory">
             প্রশংসামূলক মন্তব্য
           </label>
         </div>
@@ -169,9 +188,10 @@
             type="checkbox"
             id="adverse"
             checked=${isAdverseSelected}
+            disabled=${isReadOnly}
             onChange=${(e) => handleCheckboxToggle("adverse", e.target.checked)}
           />
-          <label className="form-check-label small" htmlFor="adverse">
+          <label className="form-check-label" htmlFor="adverse">
             বিরূপ মন্তব্য
           </label>
         </div>
@@ -189,18 +209,37 @@
         </p>
 
         <div className="mb-4" style=${{ maxWidth: 400 }}>
-          <label className="form-label small fw-bold">
+          <label className="form-label">
             সংযুক্তি
-            ${isAdverseSelected
-              ? html`<span className="text-danger">*</span>`
-              : ""}
+            ${!isReadOnly &&
+            isAdverseSelected &&
+            html`<span className="text-danger">*</span>`}
           </label>
-          <input
-            type="file"
-            className=${`form-control form-control-sm ${errors.attachment ? "is-invalid" : ""}`}
-            onChange=${handleFileChange}
-          />
-          <div className="form-text small">ফাইলের সর্বোচ্চ সাইজ ৪ এমবি</div>
+
+          ${!isReadOnly &&
+          html`
+            <div>
+              <input
+                type="file"
+                className=${`form-control form-control-sm ${errors.attachment ? "is-invalid" : ""}`}
+                onChange=${handleFileChange}
+              />
+              <div className="form-text small">ফাইলের সর্বোচ্চ সাইজ ৪ এমবি</div>
+            </div>
+          `}
+          ${attachmentFile
+            ? html`
+                <a
+                  className="small d-block mt-1"
+                  href=${attachmentUrl}
+                  download=${attachmentFile.name}
+                >
+                  <i className="bi bi-paperclip me-1"></i>
+                  ${attachmentFile.name}
+                </a>
+              `
+            : isReadOnly &&
+              html`<div className="small text-muted">কোনো সংযুক্তি নেই</div>`}
           ${errors.attachment &&
           html`
             <div className="invalid-feedback d-block small">
@@ -210,9 +249,11 @@
         </div>
 
         <div
-          className="d-flex justify-content-between align-items-end mt-5 pt-3 border-top"
+          className="d-flex justify-content-between align-items-end mt-5 pt-3"
         >
-          <div className="small">তারিখ : <strong>১৩/১২/২০২৬</strong></div>
+          <div className="small">
+            তারিখ : <strong>${isReadOnly ? acr.evalDate : "১৩/১২/২০২৬"}</strong>
+          </div>
           <div className="text-center small">
             <div className="fw-bold">${acr.name}</div>
             <div>${acr.designation}</div>
@@ -229,22 +270,25 @@
           >
             পূর্ববর্তী
           </button>
-          <div className="d-flex gap-2">
-            <button
-              type="button"
-              className="btn btn-warning text-white px-4"
-              onClick=${handleDraftSave}
-            >
-              সংরক্ষণ করুন
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary px-4"
-              onClick=${handleOpenConfirmModal}
-            >
-              প্রেরণ করুন
-            </button>
-          </div>
+          ${!isReadOnly &&
+          html`
+            <div className="d-flex gap-2">
+              <button
+                type="button"
+                className="btn btn-warning text-white px-4"
+                onClick=${handleDraftSave}
+              >
+                সংরক্ষণ করুন
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary px-4"
+                onClick=${handleOpenConfirmModal}
+              >
+                প্রেরণ করুন
+              </button>
+            </div>
+          `}
         </div>
 
         ${showConfirmModal &&
@@ -292,7 +336,7 @@
                 </div>
 
                 <div className="modal-body px-4 pt-4 pb-3 bg-white">
-                  <div className="text-center fw-bold text-secondary mb-4">
+                  <div className="text-center fw-bold mb-4">
                     এসিআর প্রেরণ করতে অনুগ্রহপূর্বক আপনার সঠিক পাসওয়ার্ডটি
                     প্রদান করুন
                   </div>

@@ -6,7 +6,7 @@
       <div>
         <div className="row g-3">
           <div className="col-md-4">
-            <label className="form-label small text-muted">নাম :</label>
+            <label className="form-label">নাম :</label>
             <input
               className="form-control bg-light"
               readonly
@@ -14,9 +14,7 @@
             />
           </div>
           <div className="col-md-4">
-            <label className="form-label small text-muted"
-              >বর্তমান পদবি :</label
-            >
+            <label className="form-label">বর্তমান পদবি :</label>
             <input
               className="form-control bg-light"
               readonly
@@ -24,7 +22,7 @@
             />
           </div>
           <div className="col-md-4">
-            <label className="form-label small text-muted">কর্মস্থল :</label>
+            <label className="form-label">কর্মস্থল :</label>
             <input
               className="form-control bg-light"
               readonly
@@ -32,9 +30,7 @@
             />
           </div>
           <div className="col-md-4">
-            <label className="form-label small text-muted"
-              >উচ্চতা (মিটার) :</label
-            >
+            <label className="form-label">উচ্চতা (মিটার) :</label>
             <input
               className="form-control bg-light"
               readonly
@@ -42,9 +38,7 @@
             />
           </div>
           <div className="col-md-4">
-            <label className="form-label small text-muted"
-              >ওজন (কেজি) : *</label
-            >
+            <label className="form-label">ওজন (কেজি) : *</label>
             <input
               className="form-control bg-light"
               readonly
@@ -52,9 +46,7 @@
             />
           </div>
           <div className="col-md-4">
-            <label className="form-label small text-muted"
-              >দৃষ্টিশক্তি : *</label
-            >
+            <label className="form-label">দৃষ্টিশক্তি : *</label>
             <input
               className="form-control bg-light"
               readonly
@@ -62,9 +54,7 @@
             />
           </div>
           <div className="col-md-4">
-            <label className="form-label small text-muted"
-              >রক্তের গ্রুপ :</label
-            >
+            <label className="form-label">রক্তের গ্রুপ :</label>
             <input
               className="form-control bg-light"
               readonly
@@ -72,11 +62,11 @@
             />
           </div>
           <div className="col-md-4">
-            <label className="form-label small text-muted">রক্তচাপ : *</label>
+            <label className="form-label">রক্তচাপ : *</label>
             <input className="form-control bg-light" readonly value="৮০/১২০" />
           </div>
           <div className="col-12">
-            <label className="form-label small text-muted"
+            <label className="form-label"
               >স্বাস্থ্যগত দুর্বলতা/অসামর্থ্যের প্রকৃতি (যদি থাকে) :</label
             >
             <input
@@ -86,9 +76,7 @@
             />
           </div>
           <div className="col-12">
-            <label className="form-label small text-muted"
-              >চিকিৎসাগত শ্রেণিবিভাগ : *</label
-            >
+            <label className="form-label">চিকিৎসাগত শ্রেণিবিভাগ : *</label>
             <input
               className="form-control bg-light"
               readonly
@@ -96,9 +84,7 @@
             />
           </div>
           <div className="col-12">
-            <label className="form-label small text-muted d-block"
-              >চিকিৎসা সনদ :</label
-            >
+            <label className="form-label d-block">চিকিৎসা সনদ :</label>
             <span
               className="badge bg-info bg-opacity-10 text-primary border border-info px-3 py-2"
             >

@@ -42,7 +42,7 @@
         <!-- বিবেচ্য সময়ে কর্মরত মন্ত্রণালয়/বিভাগ/অফিসের নাম -->
         <div className="row align-items-center g-2 mb-3">
           <div className="col-auto">
-            <label className="form-label small fw-semibold mb-0">
+            <label className="form-label mb-0">
               অনুবেদনে বিবেচ্য সময়ে কর্মরত মন্ত্রণালয়/বিভাগ/অফিসের নাম *
             </label>
           </div>
@@ -57,16 +57,15 @@
         </div>
 
         <!-- বিবেচ্য সময়কাল -->
-        <p className="small mb-4">
-          বিবেচ্য সময়কাল : <strong>${acr.period}</strong> পর্যন্ত সময়ের
-          গোপনীয় অনুবেদন।
+        <p className="mb-4">
+          বিবেচ্য সময়কাল : ${acr.period} পর্যন্ত সময়ের গোপনীয় অনুবেদন।
         </p>
 
         <!-- ব্যক্তিগত তথ্য (Grid Layout: col-4 label, col-8 value) -->
-        <div className="small mb-4">
+        <div className="mb-4">
           ${infoRows.map(
             (row) => html`
-              <div className="row py-1 fs-6" key=${row.label}>
+              <div className="row py-1 row-label" key=${row.label}>
                 <div className="col-4 text-dark">${row.label}</div>
                 <div className="col-8">
                   :
@@ -79,7 +78,7 @@
 
         <!-- ১২। দায়িত্ব ও কাজের বিবরণ (Clear gaps between each row) -->
         <div className="step3-duties mb-4">
-          <label className="form-label small fw-bold mb-3 d-block">
+          <label className="form-label mb-3 d-block">
             ১২। অনুবেদনে বিবেচ্য সময়ের কাজের সংক্ষিপ্ত বিবরণ (সর্বোচ্চ ৫টি) *
           </label>
 

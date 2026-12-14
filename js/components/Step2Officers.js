@@ -13,9 +13,7 @@
         <!-- ১. অনুবেদনকারী (Reporting Officer) -->
         <div className="row g-3 mb-3">
           <div className="col-md-6">
-            <label className="form-label small fw-bold">
-              ১. অনুবেদনকারীর নাম *
-            </label>
+            <label className="form-label"> ১. অনুবেদনকারীর নাম * </label>
 
             <div
               className="p-2 border rounded bg-light d-flex align-items-center gap-2"
@@ -37,7 +35,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small fw-bold">ই-মেইল</label>
+            <label className="form-label">ই-মেইল</label>
             <input
               type="text"
               className="form-control bg-light"
@@ -48,7 +46,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small fw-bold">
+            <label className="form-label">
               অনুবেদনকারীর অধীনে প্রকৃত কর্মকাল (হতে) *
             </label>
             <input
@@ -60,7 +58,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small fw-bold">পর্যন্ত *</label>
+            <label className="form-label">পর্যন্ত *</label>
             <input
               type="date"
               className="form-control"
@@ -70,7 +68,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small fw-bold">
+            <label className="form-label">
               প্রযোজ্য ক্ষেত্রে প্রাক্তন পদবি
             </label>
             <select
@@ -90,7 +88,7 @@
           <div className="col-md-6"></div>
 
           <div className="col-md-6">
-            <label className="form-label small fw-bold">
+            <label className="form-label">
               অনুবেদনকারীর অতীতে প্রকৃত কর্মকাল (হতে) *
             </label>
             <input
@@ -102,7 +100,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small fw-bold">পর্যন্ত *</label>
+            <label className="form-label">পর্যন্ত *</label>
             <input
               type="date"
               className="form-control"
@@ -112,7 +110,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small fw-bold">
+            <label className="form-label">
               প্রযোজ্য ক্ষেত্রে প্রাক্তন পদবি
             </label>
             <select
@@ -133,9 +131,7 @@
         <!-- ২. প্রতিস্বাক্ষরকারী (Countersigning Officer) -->
         <div className="row g-3 mb-4">
           <div className="col-md-6">
-            <label className="form-label small fw-bold">
-              ২. প্রতিস্বাক্ষরকারীর নাম *
-            </label>
+            <label className="form-label"> ২. প্রতিস্বাক্ষরকারীর নাম * </label>
 
             <div
               className="p-2 border rounded bg-light d-flex align-items-center gap-2"
@@ -157,7 +153,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small fw-bold">ই-মেইল</label>
+            <label className="form-label">ই-মেইল</label>
             <input
               type="text"
               className="form-control bg-light"
@@ -168,7 +164,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small fw-bold">
+            <label className="form-label">
               প্রতিস্বাক্ষরকারীর অতীতে প্রকৃত কর্মকাল (হতে) *
             </label>
             <input
@@ -180,7 +176,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small fw-bold">পর্যন্ত *</label>
+            <label className="form-label">পর্যন্ত *</label>
             <input
               type="date"
               className="form-control"
@@ -190,7 +186,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small fw-bold">
+            <label className="form-label">
               প্রযোজ্য ক্ষেত্রে প্রাক্তন পদবি
             </label>
             <select
@@ -209,16 +205,14 @@
         </div>
 
         <!-- ৩. আংশিক গোপনীয় অনুবেদন -->
-        <p className="small fw-bold mb-3 mt-5">
+        <p className="mb-3 mt-5">
           ৩। আংশিক গোপনীয় অনুবেদন ক্ষেত্রে বিবেচ্য বছরে আর কোনো আংশিক গোপনীয়
           অনুবেদন প্রযোজ্য না হলে তার মেয়াদ ও কারণ ব্যাখ্যা:
         </p>
 
         <div className="row g-3 mb-3">
           <div className="col-md-6">
-            <label className="form-label small text-muted">
-              ১) শুরুর তারিখ
-            </label>
+            <label className="form-label"> ১) শুরুর তারিখ </label>
             <input
               type="date"
               className="form-control"
@@ -227,7 +221,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small text-muted"> শেষের তারিখ </label>
+            <label className="form-label"> শেষের তারিখ </label>
             <input
               type="date"
               className="form-control"
@@ -236,9 +230,7 @@
           </div>
 
           <div className="col-md-6">
-            <label className="form-label small text-muted">
-              এসিআর প্রযোজ্য না হওয়ার কারণ
-            </label>
+            <label className="form-label"> এসিআর প্রযোজ্য না হওয়ার কারণ </label>
             <select
               className="form-select bg-light"
               defaultValue=""
@@ -254,7 +246,7 @@
 
         <!-- সংযুক্তি -->
         <div className="mb-4" style=${{ maxWidth: 420 }}>
-          <label className="form-label small fw-bold">সংযুক্তি</label>
+          <label className="form-label">সংযুক্তি</label>
 
           <input
             type="file"

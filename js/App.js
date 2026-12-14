@@ -15,6 +15,32 @@
     Step5Remarks,
   } = components;
 
+  // The pre-seeded evaluated record has only a total (92), so fill in the
+  // details needed to open it in the form.
+  const getInitialEvaluated = () =>
+    (data.INITIAL_EVALUATED || []).map((item) => {
+      if (item.scores || item.score !== 92) return item;
+
+      const source =
+        (data.INITIAL_INCOMING || []).find((x) => x.id === item.id) || {};
+      const scores = {};
+      // 17 × 4 + 8 × 3 = 92
+      for (let i = 1; i <= 25; i++) {
+        scores[i] = i <= 17 ? 4 : 3;
+      }
+
+      return {
+        email: source.email,
+        phone: source.phone,
+        medical: source.medical,
+        personal: source.personal,
+        ...item,
+        scores,
+        remarks: "",
+        remarkType: { commendatory: false, adverse: false },
+      };
+    });
+
   function App() {
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
@@ -27,9 +53,7 @@
     const [incomingList, setIncomingList] = useState(
       data.INITIAL_INCOMING || [],
     );
-    const [evaluatedList, setEvaluatedList] = useState(
-      data.INITIAL_EVALUATED || [],
-    );
+    const [evaluatedList, setEvaluatedList] = useState(getInitialEvaluated);
 
     const [selectedAcr, setSelectedAcr] = useState(null);
     const [formStep, setFormStep] = useState(1);
@@ -40,11 +64,12 @@
       commendatory: false,
       adverse: false,
     });
+    const [attachmentFile, setAttachmentFile] = useState(null);
 
     const [toastMsg, setToastMsg] = useState("");
 
-    // Existing prototype read-only setting
-    const isReadOnly = true;
+    // Applies to parts 4 and 5. Parts 1-3 are always read-only.
+    const [isReadOnly, setIsReadOnly] = useState(false);
 
     const notify = (msg) => {
       setToastMsg(msg);
@@ -66,10 +91,22 @@
       setActivePage("countersign");
     };
 
-    const openAcrForm = (acr) => {
+    const openAcrForm = (acr, { readOnly = false } = {}) => {
       setSelectedAcr(acr);
+      setIsReadOnly(readOnly);
       setActivePage("review");
       setFormStep(1);
+
+      if (readOnly) {
+        // Load the submitted data
+        setScores({ ...(acr.scores || {}) });
+        setRemarks(acr.remarks || "");
+        setRemarkType(
+          acr.remarkType || { commendatory: false, adverse: false },
+        );
+        setAttachmentFile(acr.attachmentFile || null);
+        return;
+      }
 
       const initialScores = {};
       for (let i = 1; i <= 25; i++) {
@@ -82,6 +119,7 @@
         commendatory: false,
         adverse: false,
       });
+      setAttachmentFile(null);
     };
 
     const totalScore = useMemo(
@@ -103,6 +141,7 @@
         remarks: payload.remarks !== undefined ? payload.remarks : remarks,
         remarkType:
           payload.remarkType !== undefined ? payload.remarkType : remarkType,
+        attachmentFile,
       };
 
       setIncomingList((prev) =>
@@ -268,7 +307,7 @@
                     html`
                       <${Step1Medical}
                         acr=${selectedAcr}
-                        isReadOnly=${isReadOnly}
+                        isReadOnly=${true}
                         onNext=${() => setFormStep(2)}
                       />
                     `}
@@ -276,7 +315,7 @@
                     html`
                       <${Step2Officers}
                         acr=${selectedAcr}
-                        isReadOnly=${isReadOnly}
+                        isReadOnly=${true}
                         onPrev=${() => setFormStep(1)}
                         onNext=${() => setFormStep(3)}
                       />
@@ -285,7 +324,7 @@
                     html`
                       <${Step3Personal}
                         acr=${selectedAcr}
-                        isReadOnly=${isReadOnly}
+                        isReadOnly=${true}
                         onPrev=${() => setFormStep(2)}
                         onNext=${() => setFormStep(4)}
                       />
@@ -295,6 +334,7 @@
                       <${Step4Evaluation}
                         scores=${scores}
                         totalScore=${totalScore}
+                        isReadOnly=${isReadOnly}
                         onScoreSelect=${(idx, val) =>
                           setScores((prev) => ({
                             ...prev,
@@ -318,9 +358,11 @@
                         acr=${selectedAcr}
                         remarks=${remarks}
                         remarkType=${remarkType}
+                        attachmentFile=${attachmentFile}
                         isReadOnly=${isReadOnly}
                         onRemarksChange=${setRemarks}
                         onRemarkTypeChange=${setRemarkType}
+                        onAttachmentChange=${setAttachmentFile}
                         onSaveDraft=${() => notify("তথ্য সংরক্ষণ করা হয়েছে")}
                         onPrev=${() => setFormStep(4)}
                         onSubmit=${handleFinalSubmit}

@@ -1,5 +1,5 @@
 (function () {
-  const { useState, useMemo } = React;
+  const { useState, useMemo, useEffect, useRef } = React;
   const { html, data } = window.GEMS;
 
   function AcrListView({
@@ -12,6 +12,22 @@
     const [filterId, setFilterId] = useState("");
     const [filterYear, setFilterYear] = useState("");
     const [filterDesig, setFilterDesig] = useState("");
+    const [openMenuKey, setOpenMenuKey] = useState(null);
+    const menuWrapperRef = useRef(null);
+
+    useEffect(() => {
+      const handleOutsideClick = (e) => {
+        if (
+          menuWrapperRef.current &&
+          !menuWrapperRef.current.contains(e.target)
+        ) {
+          setOpenMenuKey(null);
+        }
+      };
+
+      document.addEventListener("click", handleOutsideClick);
+      return () => document.removeEventListener("click", handleOutsideClick);
+    }, []);
 
     const filteredIncoming = useMemo(
       () =>
@@ -43,12 +59,9 @@
       activeTab === "incoming" ? filteredIncoming : filteredEvaluated;
 
     return html`
-      <div>
+      <div ref=${menuWrapperRef}>
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h5 className="fw-bold mb-0">অনুবেদনকারীর পর্যালোচনাধীন এসিআরসমূহ</h5>
-          <span className="text-muted small">
-            <i className="bi bi-stars text-primary me-1"></i> প্রোটোটাইপ সংস্করণ
-          </span>
         </div>
 
         <!-- Search Filter Bar -->
@@ -117,7 +130,10 @@
               <li className="nav-item">
                 <button
                   className=${`nav-link ${activeTab === "incoming" ? "active" : ""}`}
-                  onClick=${() => onTabChange("incoming")}
+                  onClick=${() => {
+                    setOpenMenuKey(null);
+                    onTabChange("incoming");
+                  }}
                 >
                   আগত এসিআর (${data.toBnDigits(filteredIncoming.length)})
                 </button>
@@ -125,7 +141,10 @@
               <li className="nav-item">
                 <button
                   className=${`nav-link ${activeTab === "evaluated" ? "active" : ""}`}
-                  onClick=${() => onTabChange("evaluated")}
+                  onClick=${() => {
+                    setOpenMenuKey(null);
+                    onTabChange("evaluated");
+                  }}
                 >
                   মূল্যায়নকৃত এসিআর
                   (${data.toBnDigits(filteredEvaluated.length)})
@@ -137,44 +156,40 @@
           <div className="card-body p-0">
             <div className="table-responsive">
               <table className="table table-hover align-middle mb-0">
-                <thead className="table-light text-muted small">
+                <thead className="table-light text-muted">
                   <tr>
                     <th className="ps-4">ক্রমিক</th>
                     <th>নাম (পরিচিতি নম্বর) ও পদ</th>
-                    <th>এসিআর-এর বছর ও ধরণ</th>
-                    <th>সময়কাল</th>
-                    <th>প্রাপ্তির তারিখ</th>
-                    <th>বর্তমান অবস্থা</th>
+                    <th className="text-center">এসিআর-এর বছর ও ধরণ</th>
+                    <th className="text-center">সময়কাল</th>
+                    <th className="text-center">প্রাপ্তির তারিখ</th>
+                    <th className="text-center">বর্তমান অবস্থা</th>
                     ${activeTab === "evaluated" &&
-                    html`<th>মূল্যায়ন তারিখ</th>`}
+                    html`<th className="text-center">মূল্যায়ন তারিখ</th>`}
                     <th className="text-end pe-4">কার্যক্রম</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${rows.map(
-                    (item, idx) => html`
-                      <tr
-                        key=${`${item.id}-${item.year}`}
-                        style=${{
-                          cursor:
-                            activeTab === "incoming" ? "pointer" : "default",
-                        }}
-                        onClick=${() =>
-                          activeTab === "incoming" && onSelectAcr(item)}
-                      >
+                  ${rows.map((item, idx) => {
+                    const rowKey = `${item.id}-${item.year}`;
+                    const isMenuOpen = openMenuKey === rowKey;
+                    const isEvaluatedTab = activeTab === "evaluated";
+
+                    return html`
+                      <tr key=${rowKey}>
                         <td className="ps-4">
                           ${data.toBnDigits(String(idx + 1).padStart(2, "0"))}
                         </td>
                         <td>
                           <div className="d-flex align-items-center gap-2">
                             <div
-                              className="rounded bg-primary bg-opacity-10 text-primary fw-bold d-flex align-items-center justify-content-center"
+                              className="rounded bg-primary bg-opacity-10 text-primary  d-flex align-items-center justify-content-center"
                               style=${{ width: 38, height: 38 }}
                             >
                               ${item.name.charAt(0)}
                             </div>
                             <div>
-                              <div className="fw-semibold text-dark">
+                              <div className=" text-dark">
                                 ${item.name} (${item.id})
                               </div>
                               <div className="text-muted small">
@@ -186,62 +201,86 @@
                             </div>
                           </div>
                         </td>
-                        <td>
-                          <div className="fw-semibold">${item.year}</div>
+                        <td className="text-center">
+                          <div>${item.year}</div>
                           <div className="text-muted small">${item.type}</div>
                         </td>
-                        <td>
-                          <div className="fw-semibold">${item.duration}</div>
+                        <td className="text-center">
+                          <div>${item.duration}</div>
                           <div className="text-muted small">${item.period}</div>
                         </td>
-                        <td>
+                        <td className="text-center">
                           <div>${item.receivedDate}</div>
                           <div className="text-muted small">
                             ${item.receivedTime}
                           </div>
                         </td>
-                        <td>
+                        <td className="text-center">
                           <span
-                            className=${activeTab === "incoming"
+                            className=${!isEvaluatedTab
                               ? "badge-pending"
                               : "badge-evaluated"}
                           >
                             ${item.status}
                           </span>
                         </td>
-                        ${activeTab === "evaluated" &&
+                        ${isEvaluatedTab &&
                         html`
-                          <td>
+                          <td className="text-center">
                             <div>${item.evalDate}</div>
                             <div className="text-muted small">
                               ${item.evalTime}
                             </div>
                           </td>
                         `}
-                        <td
-                          className="text-end pe-4"
-                          onClick=${(e) => e.stopPropagation()}
-                        >
-                          ${activeTab === "incoming"
-                            ? html`
-                                <button
-                                  className="btn btn-sm btn-outline-primary"
-                                  onClick=${() => onSelectAcr(item)}
-                                >
-                                  <i className="bi bi-pencil-square me-1"></i>
-                                  মূল্যায়ন করুন
-                                </button>
-                              `
-                            : html`
-                                <span
-                                  className="badge bg-light text-dark border"
-                                >
-                                </span>
-                              `}
+                        <td className="text-end pe-4 position-relative">
+                          <div className="d-inline-block position-relative">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-light d-inline-flex align-items-center justify-content-center"
+                              aria-expanded=${isMenuOpen}
+                              title="কার্যক্রম"
+                              style=${{ width: 32, height: 32 }}
+                              onClick=${() =>
+                                setOpenMenuKey(isMenuOpen ? null : rowKey)}
+                            >
+                              <i className="bi bi-three-dots-vertical"></i>
+                            </button>
+
+                            ${isMenuOpen &&
+                            html`
+                              <ul
+                                className="dropdown-menu dropdown-menu-end show shadow-sm border-0 mt-1"
+                                style=${{
+                                  position: "absolute",
+                                  right: 0,
+                                  top: "100%",
+                                  minWidth: 150,
+                                  zIndex: 1050,
+                                }}
+                              >
+                                <li>
+                                  <button
+                                    type="button"
+                                    className="dropdown-item d-flex align-items-center gap-2 py-2"
+                                    onClick=${() => {
+                                      setOpenMenuKey(null);
+                                      onSelectAcr(item, {
+                                        readOnly: isEvaluatedTab,
+                                      });
+                                    }}
+                                  >
+                                    <i className="bi bi-book text-primary"></i>
+                                    <span> বিস্তারিত </span>
+                                  </button>
+                                </li>
+                              </ul>
+                            `}
+                          </div>
                         </td>
                       </tr>
-                    `,
-                  )}
+                    `;
+                  })}
                 </tbody>
               </table>
             </div>
