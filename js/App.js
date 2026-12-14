@@ -149,7 +149,7 @@
     `;
 
     return html`
-      <div className="d-flex">
+      <div className="d-flex gems-app-shell">
         ${toastMsg &&
         html`
           <div
@@ -180,10 +180,10 @@
           onGoCountersign=${goToCountersign}
         />
 
-        <div className="flex-grow-1 d-flex flex-column min-vh-100">
+        <div className="flex-grow-1 d-flex flex-column h-100 overflow-hidden">
           <${Topbar} pendingCount=${incomingList.length} onGoHome=${goToHome} />
 
-          <main className="p-4 flex-grow-1">
+          <main className="p-4 gems-scroll-body">
             ${activePage === "home" &&
             (typeof Dashboard === "function"
               ? html`<${Dashboard} />`
