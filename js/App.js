@@ -108,12 +108,12 @@
         return;
       }
 
-      const initialScores = {};
-      for (let i = 1; i <= 25; i++) {
-        initialScores[i] = 4;
-      }
+      // const initialScores = {};
+      // for (let i = 1; i <= 25; i++) {
+      //   initialScores[i] = 4;
+      // }
 
-      setScores(initialScores);
+      setScores({});
       setRemarks("");
       setRemarkType({
         commendatory: false,

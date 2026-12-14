@@ -290,7 +290,8 @@
             html`
               <button
                 type="button"
-                className="btn btn-warning text-white px-4"
+                className="btn btn-warning text-white"
+                style=${{ padding: "4px 14px", fontSize: "13px" }}
                 onClick=${onSaveDraft}
               >
                 সংরক্ষণ করুন
