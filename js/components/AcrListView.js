@@ -1,8 +1,9 @@
 (function () {
-  const { useState, useMemo, useEffect } = React;
+  const { useState, useMemo, useEffect, useRef } = React;
   const { html, data } = window.GEMS;
 
   function AcrListView({
+    pageTitle = "অনুবেদনকারীর পর্যালোচনাধীন এসিআরসমূহ",
     activeTab,
     onTabChange,
     incomingList,
@@ -13,50 +14,21 @@
     const [filterYear, setFilterYear] = useState("");
     const [filterDesig, setFilterDesig] = useState("");
     const [openMenuKey, setOpenMenuKey] = useState(null);
-    const [menuPos, setMenuPos] = useState({});
+    const menuWrapperRef = useRef(null);
 
     useEffect(() => {
-      if (!openMenuKey) return;
-
-      const close = () => setOpenMenuKey(null);
       const handleOutsideClick = (e) => {
-        if (!e.target.closest(".acr-row-actions")) close();
+        if (
+          menuWrapperRef.current &&
+          !menuWrapperRef.current.contains(e.target)
+        ) {
+          setOpenMenuKey(null);
+        }
       };
 
       document.addEventListener("click", handleOutsideClick);
-      // A fixed menu does not follow scrolling, so close it instead
-      window.addEventListener("scroll", close, true);
-      window.addEventListener("resize", close);
-
-      return () => {
-        document.removeEventListener("click", handleOutsideClick);
-        window.removeEventListener("scroll", close, true);
-        window.removeEventListener("resize", close);
-      };
-    }, [openMenuKey]);
-
-    // Fixed positioning lets the menu escape the .table-responsive clipping
-    const toggleMenu = (e, rowKey) => {
-      if (openMenuKey === rowKey) {
-        setOpenMenuKey(null);
-        return;
-      }
-
-      const rect = e.currentTarget.getBoundingClientRect();
-      const openUp = window.innerHeight - rect.bottom < 70;
-
-      setMenuPos({
-        position: "fixed",
-        left: "auto",
-        right: document.documentElement.clientWidth - rect.right,
-        top: openUp ? "auto" : rect.bottom + 4,
-        bottom: openUp ? window.innerHeight - rect.top + 4 : "auto",
-        margin: 0,
-        minWidth: 150,
-        zIndex: 1050,
-      });
-      setOpenMenuKey(rowKey);
-    };
+      return () => document.removeEventListener("click", handleOutsideClick);
+    }, []);
 
     const filteredIncoming = useMemo(
       () =>
@@ -88,9 +60,9 @@
       activeTab === "incoming" ? filteredIncoming : filteredEvaluated;
 
     return html`
-      <div>
+      <div ref=${menuWrapperRef}>
         <div className="d-flex justify-content-between align-items-center mb-3">
-          <h5 className="fw-bold mb-0">অনুবেদনকারীর পর্যালোচনাধীন এসিআরসমূহ</h5>
+          <h5 className="fw-bold mb-0">${pageTitle}</h5>
         </div>
 
         <!-- Search Filter Bar -->
@@ -184,8 +156,10 @@
 
           <div className="card-body p-0">
             <div className="table-responsive">
-              <table className="table align-middle mt-2 mb-0 acr-list-table">
-                <thead className="text-muted">
+              <table
+                className="table table-hover align-middle mb-0 acr-list-table"
+              >
+                <thead className="table-light text-muted">
                   <tr>
                     <th className="ps-4">ক্রমিক</th>
                     <th>নাম (পরিচিতি নম্বর) ও পদ</th>
@@ -262,15 +236,16 @@
                             </div>
                           </td>
                         `}
-                        <td className="text-end pe-4">
-                          <div className="d-inline-block acr-row-actions">
+                        <td className="text-end pe-4 position-relative">
+                          <div className="d-inline-block position-relative">
                             <button
                               type="button"
                               className="btn btn-sm btn-light d-inline-flex align-items-center justify-content-center"
                               aria-expanded=${isMenuOpen}
                               title="কার্যক্রম"
                               style=${{ width: 32, height: 32 }}
-                              onClick=${(e) => toggleMenu(e, rowKey)}
+                              onClick=${() =>
+                                setOpenMenuKey(isMenuOpen ? null : rowKey)}
                             >
                               <i className="bi bi-three-dots-vertical"></i>
                             </button>
@@ -278,8 +253,14 @@
                             ${isMenuOpen &&
                             html`
                               <ul
-                                className="dropdown-menu show shadow-sm border-0"
-                                style=${menuPos}
+                                className="dropdown-menu dropdown-menu-end show shadow-sm border-0 mt-1"
+                                style=${{
+                                  position: "absolute",
+                                  right: 0,
+                                  top: "100%",
+                                  minWidth: 150,
+                                  zIndex: 1050,
+                                }}
                               >
                                 <li>
                                   <button
@@ -293,7 +274,7 @@
                                     }}
                                   >
                                     <i className="bi bi-book text-primary"></i>
-                                    <span className="small"> বিস্তারিত </span>
+                                    <span> বিস্তারিত </span>
                                   </button>
                                 </li>
                               </ul>

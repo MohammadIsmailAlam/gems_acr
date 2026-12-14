@@ -317,9 +317,9 @@
         </div>
 
         <div className="d-flex justify-content-end mt-4 no-print">
-          ${!isReadOnly &&
-          html`
-            <div className="d-flex gap-2">
+          <div className="d-flex gap-2">
+            ${!isReadOnly &&
+            html`
               <button
                 type="button"
                 className="btn btn-warning text-white"
@@ -336,8 +336,20 @@
               >
                 প্রেরণ করুন
               </button>
-            </div>
-          `}
+            `}
+            ${isReadOnly &&
+            typeof onNext === "function" &&
+            html`
+              <button
+                type="button"
+                className="btn btn-primary"
+                style=${{ padding: "4px 14px", fontSize: "13px" }}
+                onClick=${onNext}
+              >
+                পরবর্তী
+              </button>
+            `}
+          </div>
         </div>
 
         ${showConfirmModal &&
