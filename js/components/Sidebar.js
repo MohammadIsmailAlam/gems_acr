@@ -40,15 +40,18 @@
           className="d-flex align-items-center justify-content-between px-3 py-3 border-bottom border-secondary border-opacity-25"
         >
           <div className="d-flex align-items-center gap-2">
-            <div
-              className="bg-danger rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
-              style=${{ width: 32, height: 32 }}
-            >
-              BD
-            </div>
+            <img
+              src="./bd-govt-bn.png"
+              alt="Government Logo"
+              style=${{
+                width: 36,
+                height: 36,
+                objectFit: "contain",
+              }}
+            />
 
             ${!collapsed &&
-            html` <span className="text-white fw-bold fs-5">GEMS</span> `}
+            html`<span className="text-white fw-bold fs-5">GEMS</span>`}
           </div>
 
           <button
