@@ -103,6 +103,18 @@ window.GEMS.data = {
     },
   ],
 
+  RIO_SIGNATORY: {
+    name: "আবু সিদ্দিক",
+    designation: "উপসচিব",
+    ministry: "জনপ্রশাসন মন্ত্রণালয়",
+  },
+
+  CSO_SIGNATORY: {
+    name: "আবু সিদ্দিক",
+    designation: "উপসচিব",
+    ministry: "জনপ্রশাসন মন্ত্রণালয়",
+  },
+
   CRITERIA_PERSONAL: [
     "নৈতিকতা",
     "সততা",

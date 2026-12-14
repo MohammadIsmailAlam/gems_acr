@@ -28,6 +28,8 @@
 
     const isBelowThreshold = Number(totalScore) < 70;
 
+    const officer = window.GEMS.data.RIO_SIGNATORY;
+
     React.useEffect(() => {
       if (isReadOnly) return;
       if (isBelowThreshold && !(remarkType && remarkType.adverse)) {
@@ -288,13 +290,20 @@
         <div
           className="d-flex justify-content-between align-items-end mt-5 pt-3"
         >
-          <div className="small">
-            তারিখ : <strong>${isReadOnly ? acr.evalDate : "১৩/১২/২০২৬"}</strong>
-          </div>
+          <div className="small">তারিখ : <strong>১০/১২/২০২৬</strong></div>
           <div className="text-center small">
-            <div className="fw-bold">${acr.name}</div>
-            <div>${acr.designation}</div>
-            <div>${acr.ministry}</div>
+            <div
+              className="fst-italic text-primary fw-semibold mb-1"
+              style=${{ fontSize: "16px" }}
+            >
+              ${officer.name}
+            </div>
+            <div className="text-muted" style=${{ fontSize: "11px" }}>
+              ১০/১২/২০২৬
+            </div>
+            <div className="fw-bold">${officer.name}</div>
+            <div>${officer.designation}</div>
+            <div>${officer.ministry}</div>
             <div>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</div>
           </div>
         </div>

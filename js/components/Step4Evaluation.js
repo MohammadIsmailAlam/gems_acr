@@ -27,6 +27,8 @@
     const performanceItems = data.CRITERIA_PERFORMANCE || [];
     const perfStartIndex = 1 + personalItems.length;
 
+    const officer = window.GEMS.data.RIO_SIGNATORY;
+
     const applyScore = (qNum, val) => {
       if (isReadOnly) return;
       if (typeof onScoreSelect === "function") {
@@ -257,6 +259,27 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- স্বাক্ষর ব্লক -->
+        <div className="d-flex justify-content-end mt-4 pt-2">
+          <div className="text-center small">
+            <div
+              className="fst-italic text-primary fw-semibold mb-1"
+              style=${{ fontSize: "16px" }}
+            >
+              ${officer.name}
+            </div>
+
+            <div className="text-muted" style=${{ fontSize: "11px" }}>
+              ১৩/১২/২০২৬
+            </div>
+
+            <div className="fw-bold">${officer.name}</div>
+            <div>${officer.designation}</div>
+            <div>${officer.ministry}</div>
+            <div>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</div>
           </div>
         </div>
 

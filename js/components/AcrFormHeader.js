@@ -47,7 +47,7 @@
                         >
                           ${label}
                         </span>
-                        <strong>${value}</strong>
+                        <span>${value}</span>
                       </div>
                     `,
                   )}

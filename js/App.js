@@ -91,31 +91,35 @@
       setActivePage("countersign");
     };
 
-    const openAcrForm = (acr, options = {}) => {
+    const openAcrForm = (acr, { readOnly = false } = {}) => {
       setSelectedAcr(acr);
+      setIsReadOnly(readOnly);
       setActivePage("review");
       setFormStep(1);
-      setFormReadOnly(Boolean(options.readOnly));
 
-      if (acr && acr.scores && typeof acr.scores === "object") {
-        setScores(acr.scores);
-      } else {
-        setScores({});
+      if (readOnly) {
+        // Load the submitted data
+        setScores({ ...(acr.scores || {}) });
+        setRemarks(acr.remarks || "");
+        setRemarkType(
+          acr.remarkType || { commendatory: false, adverse: false },
+        );
+        setAttachmentFile(acr.attachmentFile || null);
+        return;
       }
 
-      setRemarks((acr && acr.remarks) || "");
-      setRemarkType(
-        acr && acr.remarkType
-          ? {
-              commendatory: Boolean(acr.remarkType.commendatory),
-              adverse: Boolean(acr.remarkType.adverse),
-            }
-          : {
-              commendatory: false,
-              adverse: false,
-            },
-      );
-      setAttachmentInfo((acr && acr.attachmentInfo) || null);
+      const initialScores = {};
+      for (let i = 1; i <= 25; i++) {
+        initialScores[i] = 4;
+      }
+
+      setScores(initialScores);
+      setRemarks("");
+      setRemarkType({
+        commendatory: false,
+        adverse: false,
+      });
+      setAttachmentFile(null);
     };
 
     const totalScore = useMemo(
