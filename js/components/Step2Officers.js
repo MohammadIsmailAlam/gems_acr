@@ -280,8 +280,12 @@
         </div>
 
         <!-- নেভিগেশন বাটন -->
-        <div className="d-flex justify-content-end mt-4">
-          <button className="btn btn-primary px-4" onClick=${onNext}>
+        <div className="text-end mt-4">
+          <button
+            className="btn btn-primary"
+            style=${{ padding: "4px 14px", fontSize: "13px" }}
+            onClick=${onNext}
+          >
             পরবর্তী
           </button>
         </div>

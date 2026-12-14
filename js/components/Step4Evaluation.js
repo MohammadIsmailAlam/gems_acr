@@ -258,14 +258,7 @@
         </div>
 
         <!-- Footer Actions -->
-        <div className="d-flex justify-content-between mt-4 no-print">
-          <button
-            type="button"
-            className="btn btn-light border px-4"
-            onClick=${onPrev}
-          >
-            পূর্ববর্তী
-          </button>
+        <div className="d-flex justify-content-end mt-4 no-print">
           <div className="d-flex gap-2">
             ${!isReadOnly &&
             html`
@@ -278,8 +271,8 @@
               </button>
             `}
             <button
-              type="button"
-              className="btn btn-primary px-4"
+              className="btn btn-primary"
+              style=${{ padding: "4px 14px", fontSize: "13px" }}
               onClick=${onNext}
             >
               ${isReadOnly ? "পরবর্তী" : "সংরক্ষণ ও পরবর্তী"}

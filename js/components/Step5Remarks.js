@@ -299,14 +299,7 @@
           </div>
         </div>
 
-        <div className="d-flex justify-content-between mt-4 no-print">
-          <button
-            type="button"
-            className="btn btn-light border px-4"
-            onClick=${onPrev}
-          >
-            পূর্ববর্তী
-          </button>
+        <div className="d-flex justify-content-end mt-4 no-print">
           ${!isReadOnly &&
           html`
             <div className="d-flex gap-2">
