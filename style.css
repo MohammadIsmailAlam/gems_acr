@@ -5,6 +5,13 @@
   --gems-bg: #f5f8fa;
 }
 
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
 body {
   font-family: "Noto Sans Bengali", sans-serif;
   background-color: var(--gems-bg);
@@ -12,10 +19,20 @@ body {
   font-size: 14px;
 }
 
-/* Sidebar */
+.gems-app-shell {
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Fixed Sidebar */
 .gems-sidebar {
   width: 250px;
+  height: 100vh;
   min-height: 100vh;
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  overflow-y: auto;
   background-color: var(--gems-sidebar-bg);
   color: #a2a5b9;
   transition: width 0.25s;
@@ -43,11 +60,21 @@ body {
   font-weight: 500;
 }
 
-/* Top Navbar */
+/* Fixed Top Navbar */
 .gems-topbar {
   height: 60px;
+  min-height: 60px;
+  flex-shrink: 0;
   background: #ffffff;
   border-bottom: 1px solid #eff2f5;
+  z-index: 1020;
+}
+
+/* Only Body Scrolls */
+.gems-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* Tabs */
@@ -166,6 +193,13 @@ body {
 
 /* Print optimization for Part 5 Print button */
 @media print {
+  html,
+  body,
+  .gems-app-shell,
+  .gems-scroll-body {
+    height: auto !important;
+    overflow: visible !important;
+  }
   .gems-sidebar,
   .gems-topbar,
   .no-print {
