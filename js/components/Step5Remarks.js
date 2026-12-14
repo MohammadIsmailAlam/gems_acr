@@ -292,15 +292,23 @@
         >
           <div className="small">তারিখ : <strong>১০/১২/২০২৬</strong></div>
           <div className="text-center small">
-            <div
-              className="fst-italic text-primary fw-semibold mb-1"
-              style=${{ fontSize: "16px" }}
-            >
-              ${officer.name}
-            </div>
-            <div className="text-muted" style=${{ fontSize: "11px" }}>
-              ১০/১২/২০২৬
-            </div>
+            ${isReadOnly &&
+            html`
+              <div>
+                <div
+                  className="fst-italic text-primary fw-semibold mb-1"
+                  style=${{ fontSize: "16px" }}
+                >
+                  ${officer.name}
+                </div>
+                <div className="text-muted" style=${{ fontSize: "11px" }}>
+                  ১৩/১২/২০২৬
+                </div>
+              </div>
+              <div className="text-muted" style=${{ fontSize: "11px" }}>
+                ১০/১২/২০২৬
+              </div>
+            `}
             <div className="fw-bold">${officer.name}</div>
             <div>${officer.designation}</div>
             <div>${officer.ministry}</div>
