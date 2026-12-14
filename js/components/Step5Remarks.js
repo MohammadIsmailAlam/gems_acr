@@ -305,14 +305,16 @@
             <div className="d-flex gap-2">
               <button
                 type="button"
-                className="btn btn-warning text-white px-4"
+                className="btn btn-warning text-white"
+                style=${{ padding: "4px 14px", fontSize: "13px" }}
                 onClick=${handleDraftSave}
               >
                 সংরক্ষণ করুন
               </button>
               <button
                 type="button"
-                className="btn btn-primary px-4"
+                className="btn btn-primary"
+                style=${{ padding: "4px 14px", fontSize: "13px" }}
                 onClick=${handleOpenConfirmModal}
               >
                 প্রেরণ করুন
@@ -366,7 +368,7 @@
                 </div>
 
                 <div className="modal-body px-4 pt-4 pb-3 bg-white">
-                  <div className="text-center fw-bold mb-4">
+                  <div className="text-center mb-4">
                     এসিআর প্রেরণ করতে অনুগ্রহপূর্বক আপনার সঠিক পাসওয়ার্ডটি
                     প্রদান করুন
                   </div>
@@ -425,14 +427,16 @@
                 </div>
 
                 <div
-                  className="modal-footer border-0 px-4 py-3 bg-white d-flex justify-content-end gap-2"
+                  className="modal-footer border-0 bg-white d-flex justify-content-end gap-2"
                 >
                   <button
                     type="button"
-                    className="btn px-4 py-2 fw-semibold"
+                    className="btn fw-semibold"
                     style=${{
                       backgroundColor: "#e2e8f0",
                       color: "#475569",
+                      padding: "4px 14px",
+                      fontSize: "13px",
                       borderRadius: "8px",
                     }}
                     onClick=${handleCloseConfirmModal}
@@ -441,11 +445,13 @@
                   </button>
                   <button
                     type="submit"
-                    className="btn px-4 py-2 fw-semibold text-white"
+                    className="btn fw-semibold text-white"
                     style=${{
                       backgroundColor: "#05b36b",
                       borderColor: "#05b36b",
                       borderRadius: "8px",
+                      padding: "4px 14px",
+                      fontSize: "13px",
                     }}
                   >
                     প্রেরণ করুন
