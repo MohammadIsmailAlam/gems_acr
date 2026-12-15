@@ -8,11 +8,13 @@
     remarkType = { commendatory: false, adverse: false },
     attachmentFile = null,
     isReadOnly = false,
+    showNext = false,
     onRemarksChange,
     onRemarkTypeChange,
     onAttachmentChange,
     onSaveDraft,
     onPrev,
+    onNext,
     onSubmit,
   }) {
     const [errors, setErrors] = React.useState({
@@ -337,7 +339,7 @@
                 প্রেরণ করুন
               </button>
             `}
-            ${isReadOnly &&
+            ${showNext &&
             typeof onNext === "function" &&
             html`
               <button

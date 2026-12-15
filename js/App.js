@@ -180,7 +180,7 @@
 
       const evaluatedRecord = {
         ...selectedAcr,
-        status: "মূল্যায়নকৃত",
+        status: "প্রতিস্বাক্ষরকারীর মূল্যায়নাধীন",
         evalDate: selectedAcr.evalDate || "১৪/১২/২০২৬",
         evalTime: selectedAcr.evalTime || "০৪:০১ পিএম",
         score: totalScore,
@@ -482,6 +482,7 @@
                         remarkType=${remarkType}
                         attachmentFile=${attachmentFile}
                         isReadOnly=${stepsOneToFiveReadOnly}
+                        showNext=${isCountersignMode}
                         onRemarksChange=${setRemarks}
                         onRemarkTypeChange=${setRemarkType}
                         onAttachmentChange=${setAttachmentFile}
