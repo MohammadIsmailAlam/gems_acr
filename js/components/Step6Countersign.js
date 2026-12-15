@@ -512,15 +512,17 @@
             <div className="d-flex gap-2">
               <button
                 type="button"
-                className="btn btn-warning text-white px-4"
+                className="btn btn-warning text-white"
+                style=${{ padding: "4px 14px", fontSize: "13px" }}
                 onClick=${handleDraft}
               >
                 সংরক্ষণ করুন
               </button>
               <button
                 type="button"
-                className="btn btn-primary px-4"
+                className="btn btn-primary"
                 onClick=${handleOpenModal}
+                style=${{ padding: "4px 14px", fontSize: "13px" }}
               >
                 প্রেরণ করুন
               </button>
@@ -574,7 +576,7 @@
                 </div>
 
                 <div className="modal-body px-4 pt-4 pb-3 bg-white">
-                  <div className="text-center fw-bold mb-4">
+                  <div className="text-center mb-4">
                     এসিআর প্রেরণ করতে অনুগ্রহপূর্বক আপনার সঠিক পাসওয়ার্ডটি
                     প্রদান করুন
                   </div>
@@ -637,11 +639,13 @@
                 >
                   <button
                     type="button"
-                    className="btn px-4 py-2 fw-semibold"
+                    className="btn"
                     style=${{
                       backgroundColor: "#e2e8f0",
                       color: "#475569",
                       borderRadius: "8px",
+                      padding: "4px 14px",
+                      fontSize: "13px",
                     }}
                     onClick=${handleCloseModal}
                   >
@@ -649,11 +653,13 @@
                   </button>
                   <button
                     type="submit"
-                    className="btn px-4 py-2 fw-semibold text-white"
+                    className="btn text-white"
                     style=${{
                       backgroundColor: "#05b36b",
                       borderColor: "#05b36b",
                       borderRadius: "8px",
+                      padding: "4px 14px",
+                      fontSize: "13px",
                     }}
                   >
                     প্রেরণ করুন

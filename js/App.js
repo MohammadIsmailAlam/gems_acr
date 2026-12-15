@@ -177,8 +177,10 @@
 
       const nextRemarks =
         payload.remarks !== undefined ? payload.remarks : remarks;
+
       const nextRemarkType =
         payload.remarkType !== undefined ? payload.remarkType : remarkType;
+
       const nextAttachment =
         payload.attachmentFile !== undefined
           ? payload.attachmentFile
@@ -208,11 +210,13 @@
       setReviewIncomingList((prev) =>
         prev.filter((x) => !isSameAcr(x, selectedAcr)),
       );
+
       setReviewEvaluatedList((prev) => upsertByAcr(prev, evaluatedRecord));
 
       setCountersignEvaluatedList((prev) =>
         prev.filter((x) => !isSameAcr(x, selectedAcr)),
       );
+
       setCountersignIncomingList((prev) =>
         upsertByAcr(prev, incomingForCountersign),
       );
@@ -221,8 +225,10 @@
       setFormStep(1);
       setFormReadOnly(false);
       setAttachmentFile(null);
+
+      // Navigate to Reporting Officer's incoming ACR list
       setActivePage("review");
-      setReviewTab("evaluated");
+      setReviewTab("incoming");
 
       notify("এসিআর সফলভাবে মূল্যায়ন ও প্রেরণ করা হয়েছে!");
     };
