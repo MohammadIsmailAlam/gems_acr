@@ -328,6 +328,19 @@
       ? formReadOnly || countersignTab === "evaluated"
       : true;
 
+    const handlePrint = () => {
+      const pdfUrl =
+        !isCountersignMode && formStep === 5
+          ? "../../assets/acrRio.pdf"
+          : isCountersignMode && formStep === 6
+            ? "../../assets/acrCso.pdf"
+            : null;
+
+      if (pdfUrl) {
+        window.open(pdfUrl, "_blank", "noopener,noreferrer");
+      }
+    };
+
     return html`
       <div className="d-flex gems-app-shell">
         ${toastMsg &&
@@ -403,12 +416,13 @@
                     এসিআর আবেদন ফর্ম
                   </button>
 
-                  ${(formStep === 5 || formStep === 6) &&
+                  ${((!isCountersignMode && formStep === 5) ||
+                    (isCountersignMode && formStep === 6)) &&
                   html`
                     <button
                       type="button"
                       className="btn btn-sm btn-primary"
-                      onClick=${() => window.print()}
+                      onClick=${handlePrint}
                     >
                       <i className="bi bi-printer me-1"></i>
                       প্রিন্ট
@@ -416,7 +430,11 @@
                   `}
                 </div>
 
-                <${AcrFormHeader} acr=${selectedAcr} />
+                <${AcrFormHeader}
+                  acr=${selectedAcr}
+                  isCountersignMode=${isCountersignMode}
+                  formStep=${formStep}
+                />
 
                 <div className="card border-0 shadow-sm">
                   <div

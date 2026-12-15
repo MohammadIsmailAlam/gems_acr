@@ -41,7 +41,7 @@
         >
           <div className="d-flex align-items-center gap-2">
             <img
-              src="./bd-govt-bn.png"
+              src="../../assets/bd-govt-bn.png"
               alt="Government Logo"
               style=${{
                 width: 36,
