@@ -1,6 +1,52 @@
 (function () {
   const { html, data } = window.GEMS;
 
+  const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+
+  const toBnNumberString = (raw) => {
+    const str = String(raw ?? "").trim();
+    if (!str) return "";
+    const normalized = str.replace(/[০-৯]/g, (d) =>
+      String(BN_DIGITS.indexOf(d)),
+    );
+    const num = Number(normalized);
+    if (!Number.isNaN(num)) {
+      return data && typeof data.toBnDigits === "function"
+        ? data.toBnDigits(Math.max(0, Math.min(100, Math.floor(num))))
+        : String(Math.max(0, Math.min(100, Math.floor(num)))).replace(
+            /\d/g,
+            (d) => BN_DIGITS[d],
+          );
+    }
+    return str.replace(/\d/g, (d) => BN_DIGITS[d]);
+  };
+
+  const parseNumericMark = (raw) => {
+    const str = String(raw ?? "").trim();
+    if (!str) return null;
+    const normalized = str.replace(/[০-৯]/g, (d) =>
+      String(BN_DIGITS.indexOf(d)),
+    );
+    const match = normalized.match(/\d+(\.\d+)?/);
+    if (!match) return null;
+    const val = Number(match[0]);
+    return Number.isNaN(val) ? null : val;
+  };
+
+  const toBengaliWordsClean = (numValue) => {
+    if (numValue === null || numValue === undefined || Number.isNaN(numValue)) {
+      return "";
+    }
+    const intVal = Math.max(0, Math.min(100, Math.floor(numValue)));
+    if (data && typeof data.numberToBengaliWords === "function") {
+      return String(data.numberToBengaliWords(intVal) || "")
+        .replace(/[0-9০-৯()\-–—:]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    return "";
+  };
+
   function Step6Countersign({
     acr,
     totalScore = 0,
@@ -12,6 +58,7 @@
   }) {
     const [errors, setErrors] = React.useState({
       agreement: "",
+      agreeComment: "",
       adverseRemark: "",
       attachment: "",
     });
@@ -21,25 +68,48 @@
     const [showPassword, setShowPassword] = React.useState(false);
     const [passwordError, setPasswordError] = React.useState("");
 
-    const agreement = countersignData.agreement || ""; // "yes" | "no"
+    const defaultScoreBn =
+      data && typeof data.toBnDigits === "function"
+        ? data.toBnDigits(totalScore)
+        : toBnNumberString(totalScore);
+    const defaultScoreWords = toBengaliWordsClean(Number(totalScore) || 0);
+
+    const agreement = countersignData.agreement || ""; // "" | "yes" | "no"
+    const agreeComment = countersignData.agreeComment || "";
     const sameOfficerReason = countersignData.sameOfficerReason || "";
     const adverseRemark = countersignData.adverseRemark || "";
+
     const givenMarksBn =
-      countersignData.givenMarksBn !== undefined
-        ? countersignData.givenMarksBn
-        : data.toBnDigits
-          ? data.toBnDigits(totalScore)
-          : String(totalScore || "");
+      agreement === "no"
+        ? countersignData.givenMarksBn !== undefined
+          ? countersignData.givenMarksBn
+          : defaultScoreBn
+        : defaultScoreBn;
+
     const givenMarksWords =
-      countersignData.givenMarksWords !== undefined
-        ? countersignData.givenMarksWords
-        : typeof data.numberToBengaliWords === "function"
-          ? String(data.numberToBengaliWords(totalScore) || "")
-              .replace(/[0-9০-৯()\-–—:]/g, " ")
-              .replace(/\s+/g, " ")
-              .trim()
-          : "";
+      agreement === "no"
+        ? countersignData.givenMarksWords !== undefined
+          ? countersignData.givenMarksWords
+          : defaultScoreWords
+        : defaultScoreWords;
+
     const attachmentFile = countersignData.attachmentFile || null;
+
+    const numericMark =
+      agreement === "no"
+        ? parseNumericMark(givenMarksBn)
+        : Number(totalScore) || 0;
+
+    const isNegativeRemarkMandatory =
+      agreement === "no" && numericMark !== null && numericMark < 70;
+
+    const isAttachmentMandatory =
+      String(adverseRemark || "").trim().length > 0 ||
+      (isNegativeRemarkMandatory &&
+        String(adverseRemark || "").trim().length > 0);
+
+    // Disabled/read-only unless an option is selected as "no" ("না")
+    const isMarksReadOnly = isReadOnly || agreement !== "no";
 
     const attachmentUrl = React.useMemo(
       () => (attachmentFile ? URL.createObjectURL(attachmentFile) : ""),
@@ -58,6 +128,7 @@
       if (typeof onChange === "function") {
         onChange({
           agreement,
+          agreeComment,
           sameOfficerReason,
           adverseRemark,
           givenMarksBn,
@@ -68,9 +139,26 @@
       }
     };
 
+    const handleMarksBnChange = (e) => {
+      if (isMarksReadOnly) return;
+      const bnVal = toBnNumberString(e.target.value);
+      const parsed = parseNumericMark(bnVal);
+      const wordsVal = parsed !== null ? toBengaliWordsClean(parsed) : "";
+
+      if (parsed === null || parsed >= 70) {
+        setErrors((p) => ({ ...p, adverseRemark: "", attachment: "" }));
+      }
+
+      updateField({
+        givenMarksBn: bnVal,
+        givenMarksWords: wordsVal,
+      });
+    };
+
     const validate = () => {
       const nextErrors = {
         agreement: "",
+        agreeComment: "",
         adverseRemark: "",
         attachment: "",
       };
@@ -78,6 +166,15 @@
       if (!agreement) {
         nextErrors.agreement =
           "অনুবেদনকারীর মূল্যায়নের সঙ্গে একমত কি না নির্বাচন করুন";
+      }
+
+      if (agreement === "yes" && !String(agreeComment || "").trim()) {
+        nextErrors.agreeComment = "একমত হলে মন্তব্য লেখা আবশ্যক";
+      }
+
+      if (isNegativeRemarkMandatory && !String(adverseRemark || "").trim()) {
+        nextErrors.adverseRemark =
+          "নম্বর ৭০-এর কম হলে বিরূপ মন্তব্য লেখা আবশ্যক";
       }
 
       if (String(adverseRemark || "").trim().length > 0 && !attachmentFile) {
@@ -88,6 +185,7 @@
       setErrors(nextErrors);
       return (
         !nextErrors.agreement &&
+        !nextErrors.agreeComment &&
         !nextErrors.adverseRemark &&
         !nextErrors.attachment
       );
@@ -99,6 +197,7 @@
       if (typeof onSaveDraft === "function") {
         onSaveDraft({
           agreement,
+          agreeComment: agreement === "yes" ? agreeComment : "",
           sameOfficerReason,
           adverseRemark,
           givenMarksBn,
@@ -141,6 +240,7 @@
       if (typeof onSubmit === "function") {
         onSubmit({
           agreement,
+          agreeComment: agreement === "yes" ? agreeComment : "",
           sameOfficerReason,
           adverseRemark,
           givenMarksBn,
@@ -170,8 +270,16 @@
                 checked=${agreement === "yes"}
                 disabled=${isReadOnly}
                 onChange=${() => {
-                  setErrors((p) => ({ ...p, agreement: "" }));
-                  updateField({ agreement: "yes" });
+                  setErrors((p) => ({
+                    ...p,
+                    agreement: "",
+                    adverseRemark: "",
+                  }));
+                  updateField({
+                    agreement: "yes",
+                    givenMarksBn: defaultScoreBn,
+                    givenMarksWords: defaultScoreWords,
+                  });
                 }}
               />
               <label className="form-check-label" htmlFor="agreeYes">
@@ -189,8 +297,23 @@
                 checked=${agreement === "no"}
                 disabled=${isReadOnly}
                 onChange=${() => {
-                  setErrors((p) => ({ ...p, agreement: "" }));
-                  updateField({ agreement: "no" });
+                  setErrors((p) => ({
+                    ...p,
+                    agreement: "",
+                    agreeComment: "",
+                  }));
+                  updateField({
+                    agreement: "no",
+                    agreeComment: "",
+                    givenMarksBn:
+                      countersignData.givenMarksBn !== undefined
+                        ? countersignData.givenMarksBn
+                        : defaultScoreBn,
+                    givenMarksWords:
+                      countersignData.givenMarksWords !== undefined
+                        ? countersignData.givenMarksWords
+                        : defaultScoreWords,
+                  });
                 }}
               />
               <label className="form-check-label" htmlFor="agreeNo"> না </label>
@@ -201,6 +324,36 @@
             <div className="text-danger small mt-1">${errors.agreement}</div>
           `}
         </div>
+
+        <!-- একমত হলে মন্তব্য (শুধুমাত্র 'হ্যাঁ' নির্বাচিত হলে প্রদর্শিত হবে) -->
+        ${agreement === "yes" &&
+        html`
+          <div className="mb-4">
+            <label className="form-label">
+              একমত হলে মন্তব্য (যদি থাকে) :
+              <span className="text-danger ms-1">*</span>
+            </label>
+            <textarea
+              className=${`form-control ${errors.agreeComment ? "is-invalid" : ""}`}
+              rows="4"
+              placeholder=${isReadOnly ? "" : "মন্তব্য লিখুন"}
+              value=${agreeComment}
+              readonly=${isReadOnly}
+              onChange=${(e) => {
+                if (errors.agreeComment) {
+                  setErrors((p) => ({ ...p, agreeComment: "" }));
+                }
+                updateField({ agreeComment: e.target.value });
+              }}
+            ></textarea>
+            ${errors.agreeComment &&
+            html`
+              <div className="invalid-feedback d-block small">
+                ${errors.agreeComment}
+              </div>
+            `}
+          </div>
+        `}
 
         <!-- অনুবেদনকারী ও প্রতিস্বাক্ষরকারী একই ব্যক্তি হলে বা প্রতিস্বাক্ষর প্রয়োজন না হলে কারণ -->
         <div className="mb-4">
@@ -221,20 +374,34 @@
 
         <!-- বিরূপ মন্তব্য -->
         <div className="mb-4">
-          <label className="form-label">বিরূপ মন্তব্য (যদি থাকে) :</label>
+          <label className="form-label">
+            বিরূপ মন্তব্য (যদি থাকে) :
+            ${isNegativeRemarkMandatory &&
+            html`<span className="text-danger ms-1">*</span>`}
+          </label>
           <textarea
-            className="form-control"
+            className=${`form-control ${errors.adverseRemark ? "is-invalid" : ""}`}
             rows="4"
             placeholder=${isReadOnly ? "" : "বিরূপ মন্তব্য লিখুন"}
             value=${adverseRemark}
             readonly=${isReadOnly}
             onChange=${(e) => {
-              if (errors.attachment) {
+              const nextVal = e.target.value;
+              if (errors.adverseRemark && String(nextVal).trim()) {
+                setErrors((p) => ({ ...p, adverseRemark: "" }));
+              }
+              if (errors.attachment && !String(nextVal).trim()) {
                 setErrors((p) => ({ ...p, attachment: "" }));
               }
-              updateField({ adverseRemark: e.target.value });
+              updateField({ adverseRemark: nextVal });
             }}
           ></textarea>
+          ${errors.adverseRemark &&
+          html`
+            <div className="invalid-feedback d-block small">
+              ${errors.adverseRemark}
+            </div>
+          `}
         </div>
 
         <!-- প্রদত্ত নম্বর -->
@@ -245,22 +412,21 @@
               <label className="form-label small text-muted">অঙ্কে</label>
               <input
                 type="text"
-                className="form-control"
+                inputmode="numeric"
+                className=${`form-control ${isMarksReadOnly ? "bg-light" : ""}`}
                 value=${givenMarksBn}
-                readonly=${isReadOnly}
-                onChange=${(e) => updateField({ givenMarksBn: e.target.value })}
+                readonly=${isMarksReadOnly}
+                onChange=${handleMarksBnChange}
               />
             </div>
             <div className="col-sm-6">
               <label className="form-label small text-muted">কথায়</label>
               <input
                 type="text"
-                className="form-control"
+                className="form-control bg-light"
                 placeholder=${isReadOnly ? "" : "কথায়"}
                 value=${givenMarksWords}
-                readonly=${isReadOnly}
-                onChange=${(e) =>
-                  updateField({ givenMarksWords: e.target.value })}
+                readonly
               />
             </div>
           </div>
@@ -273,7 +439,11 @@
 
         <!-- সংযুক্তি -->
         <div className="mb-4" style=${{ maxWidth: 420 }}>
-          <label className="form-label">সংযুক্তি</label>
+          <label className="form-label">
+            সংযুক্তি
+            ${isAttachmentMandatory &&
+            html`<span className="text-danger ms-1">*</span>`}
+          </label>
           ${!isReadOnly &&
           html`
             <div>

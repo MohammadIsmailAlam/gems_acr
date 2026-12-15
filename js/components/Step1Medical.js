@@ -2,6 +2,9 @@
   const { html } = window.GEMS;
 
   function Step1Medical({ acr, onNext }) {
+    const safeAcr = acr || {};
+    const medical = safeAcr.medical || {};
+
     return html`
       <div>
         <div className="row g-3">
@@ -10,7 +13,7 @@
             <input
               className="form-control bg-light"
               readonly
-              value=${acr.name}
+              value=${safeAcr.name || ""}
             />
           </div>
           <div className="col-md-4">
@@ -18,7 +21,7 @@
             <input
               className="form-control bg-light"
               readonly
-              value=${acr.designation}
+              value=${safeAcr.designation || ""}
             />
           </div>
           <div className="col-md-4">
@@ -26,7 +29,7 @@
             <input
               className="form-control bg-light"
               readonly
-              value=${acr.ministry}
+              value=${safeAcr.ministry || ""}
             />
           </div>
           <div className="col-md-4">
@@ -34,7 +37,7 @@
             <input
               className="form-control bg-light"
               readonly
-              value=${acr.medical.height}
+              value=${medical.height || ""}
             />
           </div>
           <div className="col-md-4">
@@ -42,7 +45,7 @@
             <input
               className="form-control bg-light"
               readonly
-              value=${acr.medical.weight}
+              value=${medical.weight || ""}
             />
           </div>
           <div className="col-md-4">
@@ -50,7 +53,7 @@
             <input
               className="form-control bg-light"
               readonly
-              value=${acr.medical.vision}
+              value=${medical.vision || ""}
             />
           </div>
           <div className="col-md-4">
@@ -58,12 +61,16 @@
             <input
               className="form-control bg-light"
               readonly
-              value=${acr.medical.bloodGroup}
+              value=${medical.bloodGroup || ""}
             />
           </div>
           <div className="col-md-4">
             <label className="form-label">রক্তচাপ : *</label>
-            <input className="form-control bg-light" readonly value="৮০/১২০" />
+            <input
+              className="form-control bg-light"
+              readonly
+              value=${medical.bloodPressure || "৮০/১২০"}
+            />
           </div>
           <div className="col-12">
             <label className="form-label"
@@ -72,7 +79,7 @@
             <input
               className="form-control bg-light"
               readonly
-              value=${acr.medical.disability}
+              value=${medical.disability || ""}
             />
           </div>
           <div className="col-12">
@@ -80,7 +87,7 @@
             <input
               className="form-control bg-light"
               readonly
-              value=${acr.medical.healthClass}
+              value=${medical.healthClass || ""}
             />
           </div>
           <div className="col-12">
@@ -89,12 +96,13 @@
               className="badge bg-info bg-opacity-10 text-primary border border-info px-3 py-2"
             >
               <i className="bi bi-file-earmark-pdf text-danger me-1"></i>
-              medical_certificate_${acr.rawId}.pdf
+              medical_certificate_${safeAcr.rawId || safeAcr.id || "sample"}.pdf
             </span>
           </div>
         </div>
         <div className="text-end mt-4">
           <button
+            type="button"
             className="btn btn-primary"
             style=${{ padding: "4px 14px", fontSize: "13px" }}
             onClick=${onNext}

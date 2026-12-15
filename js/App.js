@@ -239,7 +239,7 @@
           adverse: Boolean(remarkType && remarkType.adverse),
         },
         attachmentFile,
-        status: "প্রতিস্বাক্ষর সম্পন্ন",
+        status: "ডোসিয়ার সংরক্ষণকারীর বিবেচনাধীন",
         countersignDate: "১৪/১২/২০২৬",
         countersignTime: "০৪:০১ পিএম",
         countersignData: mergedCountersign,
