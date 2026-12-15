@@ -331,9 +331,9 @@
     const handlePrint = () => {
       const pdfUrl =
         !isCountersignMode && formStep === 5
-          ? "../../assets/acrRio.pdf"
+          ? "./assets/acrRio.pdf"
           : isCountersignMode && formStep === 6
-            ? "../../assets/acrCso.pdf"
+            ? "./assets/acrCso.pdf"
             : null;
 
       if (pdfUrl) {

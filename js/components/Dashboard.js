@@ -9,7 +9,7 @@
       >
         <div className="mb-3">
           <img
-            src="../../assets/bd-govt-bn.png"
+            src="./assets/bd-govt-bn.png"
             alt="গণপ্রজাতন্ত্রী বাংলাদেশ সরকার"
             style=${{
               width: "150px",
