@@ -106,10 +106,11 @@
                 </select>
               </div>
               <div className="col-md-4 d-flex gap-2">
-                <button className="btn btn-sm btn-primary px-3">
+                <button type="button" className="btn btn-sm btn-primary px-3">
                   <i className="bi bi-search me-1"></i> অনুসন্ধান করুন
                 </button>
                 <button
+                  type="button"
                   className="btn btn-sm btn-light border px-3"
                   onClick=${() => {
                     setFilterId("");
@@ -130,6 +131,7 @@
             <ul className="nav nav-tabs gems-tabs">
               <li className="nav-item">
                 <button
+                  type="button"
                   className=${`nav-link ${activeTab === "incoming" ? "active" : ""}`}
                   onClick=${() => {
                     setOpenMenuKey(null);
@@ -141,6 +143,7 @@
               </li>
               <li className="nav-item">
                 <button
+                  type="button"
                   className=${`nav-link ${activeTab === "evaluated" ? "active" : ""}`}
                   onClick=${() => {
                     setOpenMenuKey(null);
@@ -177,6 +180,10 @@
                     const rowKey = `${item.id}-${item.year}`;
                     const isMenuOpen = openMenuKey === rowKey;
                     const isEvaluatedTab = activeTab === "evaluated";
+                    const displayEvalDate =
+                      item.countersignDate || item.evalDate || "";
+                    const displayEvalTime =
+                      item.countersignTime || item.evalTime || "";
 
                     return html`
                       <tr key=${rowKey}>
@@ -230,9 +237,9 @@
                         ${isEvaluatedTab &&
                         html`
                           <td className="text-center">
-                            <div>${item.evalDate}</div>
+                            <div>${displayEvalDate}</div>
                             <div className="text-muted small">
-                              ${item.evalTime}
+                              ${displayEvalTime}
                             </div>
                           </td>
                         `}

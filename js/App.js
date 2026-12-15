@@ -16,6 +16,16 @@
     Step6Countersign,
   } = components;
 
+  const isSameAcr = (a, b) =>
+    Boolean(a && b) &&
+    String(a.id) === String(b.id) &&
+    String(a.year) === String(b.year);
+
+  const upsertByAcr = (list, item) => [
+    item,
+    ...list.filter((x) => !isSameAcr(x, item)),
+  ];
+
   const createEmptyCountersign = (score = 0) => ({
     agreement: "",
     sameOfficerReason: "",
@@ -39,14 +49,23 @@
     // Page navigation: "home" | "review" | "countersign"
     const [activePage, setActivePage] = useState("home");
 
-    // List tab: "incoming" | "evaluated"
-    const [activeListTab, setActiveListTab] = useState("incoming");
+    // Separate tab state per menu so switching menus preserves each menu's active tab
+    const [reviewTab, setReviewTab] = useState("incoming");
+    const [countersignTab, setCountersignTab] = useState("incoming");
 
-    const [incomingList, setIncomingList] = useState(
+    // Reporting officer (অনুবেদনকারী) lists
+    const [reviewIncomingList, setReviewIncomingList] = useState(
       data.INITIAL_INCOMING || [],
     );
-    const [evaluatedList, setEvaluatedList] = useState(
+    const [reviewEvaluatedList, setReviewEvaluatedList] = useState([]);
+
+    // Countersigning officer (প্রতিস্বাক্ষরকারী) lists:
+    // Initial sample data starts in প্রতিস্বাক্ষরকারীর পর্যালোচনাধীন এসিআরসমূহ -> আগত এসিআর
+    const [countersignIncomingList, setCountersignIncomingList] = useState(
       data.INITIAL_EVALUATED || [],
+    );
+    const [countersignEvaluatedList, setCountersignEvaluatedList] = useState(
+      [],
     );
 
     const [selectedAcr, setSelectedAcr] = useState(null);
@@ -66,8 +85,11 @@
 
     const [toastMsg, setToastMsg] = useState("");
 
-    const isReadOnly = true;
     const isCountersignMode = activePage === "countersign";
+    const activeListTab = isCountersignMode ? countersignTab : reviewTab;
+    const setActiveListTab = isCountersignMode
+      ? setCountersignTab
+      : setReviewTab;
 
     const notify = (msg) => {
       setToastMsg(msg);
@@ -89,7 +111,6 @@
     const goToCountersign = () => {
       setSelectedAcr(null);
       setFormReadOnly(false);
-      setActiveListTab("incoming");
       setActivePage("countersign");
     };
 
@@ -98,7 +119,7 @@
       setFormStep(1);
 
       const shouldBeReadOnly = isCountersignMode
-        ? activeListTab === "evaluated"
+        ? countersignTab === "evaluated"
         : Boolean(options.readOnly);
 
       setFormReadOnly(shouldBeReadOnly);
@@ -109,10 +130,15 @@
           : {};
       setScores(loadedScores);
 
-      const loadedTotal = Object.values(loadedScores).reduce(
-        (sum, val) => sum + (Number(val) || 0),
-        0,
-      );
+      const loadedTotal =
+        acr &&
+        typeof acr.score === "number" &&
+        Object.keys(loadedScores).length === 0
+          ? acr.score
+          : Object.values(loadedScores).reduce(
+              (sum, val) => sum + (Number(val) || 0),
+              0,
+            );
 
       setRemarks((acr && acr.remarks) || "");
       setRemarkType(
@@ -152,11 +178,11 @@
           ? payload.attachmentFile
           : attachmentFile;
 
-      const completed = {
+      const evaluatedRecord = {
         ...selectedAcr,
-        status: "প্রতিস্বাক্ষরকারীর মূল্যায়নাধীন",
-        evalDate: "১৪/১২/২০২৬",
-        evalTime: "০৪:০১ পিএম",
+        status: "মূল্যায়নকৃত",
+        evalDate: selectedAcr.evalDate || "১৪/১২/২০২৬",
+        evalTime: selectedAcr.evalTime || "০৪:০১ পিএম",
         score: totalScore,
         scores: { ...scores },
         remarks: nextRemarks,
@@ -167,25 +193,30 @@
         attachmentFile: nextAttachment,
       };
 
-      setIncomingList((prev) =>
-        prev.filter(
-          (x) => x.id !== selectedAcr.id || x.year !== selectedAcr.year,
-        ),
-      );
+      const incomingForCountersign = {
+        ...evaluatedRecord,
+        status: "প্রতিস্বাক্ষরকারীর মূল্যায়নাধীন",
+        countersignData: createEmptyCountersign(totalScore),
+      };
 
-      setEvaluatedList((prev) => [
-        completed,
-        ...prev.filter(
-          (x) => x.id !== completed.id || x.year !== completed.year,
-        ),
-      ]);
+      setReviewIncomingList((prev) =>
+        prev.filter((x) => !isSameAcr(x, selectedAcr)),
+      );
+      setReviewEvaluatedList((prev) => upsertByAcr(prev, evaluatedRecord));
+
+      setCountersignEvaluatedList((prev) =>
+        prev.filter((x) => !isSameAcr(x, selectedAcr)),
+      );
+      setCountersignIncomingList((prev) =>
+        upsertByAcr(prev, incomingForCountersign),
+      );
 
       setSelectedAcr(null);
       setFormStep(1);
       setFormReadOnly(false);
       setAttachmentFile(null);
       setActivePage("review");
-      setActiveListTab("evaluated");
+      setReviewTab("evaluated");
 
       notify("এসিআর সফলভাবে মূল্যায়ন ও প্রেরণ করা হয়েছে!");
     };
@@ -193,35 +224,37 @@
     const handleCountersignSubmit = (payload = {}) => {
       if (!selectedAcr) return;
 
+      const mergedCountersign = {
+        ...countersignData,
+        ...payload,
+      };
+
       const finalized = {
         ...selectedAcr,
+        scores: { ...scores },
+        score: totalScore,
+        remarks,
+        remarkType: {
+          commendatory: Boolean(remarkType && remarkType.commendatory),
+          adverse: Boolean(remarkType && remarkType.adverse),
+        },
+        attachmentFile,
         status: "প্রতিস্বাক্ষর সম্পন্ন",
         countersignDate: "১৪/১২/২০২৬",
         countersignTime: "০৪:০১ পিএম",
-        countersignData: {
-          ...countersignData,
-          ...payload,
-        },
+        countersignData: mergedCountersign,
       };
 
-      setIncomingList((prev) =>
-        prev.filter(
-          (x) => x.id !== selectedAcr.id || x.year !== selectedAcr.year,
-        ),
+      setCountersignIncomingList((prev) =>
+        prev.filter((x) => !isSameAcr(x, selectedAcr)),
       );
-
-      setEvaluatedList((prev) => [
-        finalized,
-        ...prev.filter(
-          (x) => x.id !== finalized.id || x.year !== finalized.year,
-        ),
-      ]);
+      setCountersignEvaluatedList((prev) => upsertByAcr(prev, finalized));
 
       setSelectedAcr(null);
       setFormStep(1);
       setFormReadOnly(false);
       setActivePage("countersign");
-      setActiveListTab("evaluated");
+      setCountersignTab("evaluated");
 
       notify("প্রতিস্বাক্ষরকারীর মূল্যায়ন সফলভাবে প্রেরণ করা হয়েছে!");
     };
@@ -263,10 +296,25 @@
       (activePage === "review" || activePage === "countersign") &&
       Boolean(selectedAcr);
 
-    const listPageTitle =
-      activePage === "countersign"
-        ? "প্রতিস্বাক্ষরকারীর পর্যালোচনাধীন এসিআরসমূহ"
-        : "অনুবেদনকারীর পর্যালোচনাধীন এসিআরসমূহ";
+    const listPageTitle = isCountersignMode
+      ? "প্রতিস্বাক্ষরকারীর পর্যালোচনাধীন এসিআরসমূহ"
+      : "অনুবেদনকারীর পর্যালোচনাধীন এসিআরসমূহ";
+
+    const currentIncomingList = isCountersignMode
+      ? countersignIncomingList
+      : reviewIncomingList;
+    const currentEvaluatedList = isCountersignMode
+      ? countersignEvaluatedList
+      : reviewEvaluatedList;
+
+    const topbarPendingCount =
+      reviewIncomingList.length + countersignIncomingList.length;
+
+    // Steps 1–5 are always read-only in countersign mode; Step 6 is editable unless already evaluated
+    const stepsOneToFiveReadOnly = isCountersignMode ? true : formReadOnly;
+    const stepSixReadOnly = isCountersignMode
+      ? formReadOnly || countersignTab === "evaluated"
+      : true;
 
     return html`
       <div className="d-flex gems-app-shell">
@@ -301,7 +349,7 @@
         />
 
         <div className="flex-grow-1 d-flex flex-column h-100 overflow-hidden">
-          <${Topbar} pendingCount=${incomingList.length} onGoHome=${goToHome} />
+          <${Topbar} pendingCount=${topbarPendingCount} onGoHome=${goToHome} />
 
           <main className="p-4 gems-scroll-body">
             ${activePage === "home" &&
@@ -314,8 +362,8 @@
                 pageTitle=${listPageTitle}
                 activeTab=${activeListTab}
                 onTabChange=${setActiveListTab}
-                incomingList=${incomingList}
-                evaluatedList=${evaluatedList}
+                incomingList=${currentIncomingList}
+                evaluatedList=${currentEvaluatedList}
                 onSelectAcr=${openAcrForm}
               />
             `}
@@ -326,6 +374,7 @@
                   className="d-flex justify-content-between align-items-center mb-3 no-print"
                 >
                   <button
+                    type="button"
                     className="btn btn-link text-decoration-none text-dark fw-bold p-0"
                     onClick=${() => {
                       setSelectedAcr(null);
@@ -339,6 +388,7 @@
                   ${(formStep === 5 || formStep === 6) &&
                   html`
                     <button
+                      type="button"
                       className="btn btn-sm btn-primary"
                       onClick=${() => window.print()}
                     >
@@ -359,6 +409,7 @@
                         (tab) => html`
                           <li className="nav-item" key=${tab.step}>
                             <button
+                              type="button"
                               className=${`nav-link ${
                                 formStep === tab.step ? "active" : ""
                               }`}
@@ -377,7 +428,7 @@
                     html`
                       <${Step1Medical}
                         acr=${selectedAcr}
-                        isReadOnly=${isReadOnly}
+                        isReadOnly=${stepsOneToFiveReadOnly}
                         onNext=${() => setFormStep(2)}
                       />
                     `}
@@ -385,7 +436,7 @@
                     html`
                       <${Step2Officers}
                         acr=${selectedAcr}
-                        isReadOnly=${isReadOnly}
+                        isReadOnly=${stepsOneToFiveReadOnly}
                         onPrev=${() => setFormStep(1)}
                         onNext=${() => setFormStep(3)}
                       />
@@ -394,7 +445,7 @@
                     html`
                       <${Step3Personal}
                         acr=${selectedAcr}
-                        isReadOnly=${isReadOnly}
+                        isReadOnly=${stepsOneToFiveReadOnly}
                         onPrev=${() => setFormStep(2)}
                         onNext=${() => setFormStep(4)}
                       />
@@ -404,7 +455,7 @@
                       <${Step4Evaluation}
                         scores=${scores}
                         totalScore=${totalScore}
-                        isReadOnly=${isCountersignMode ? true : formReadOnly}
+                        isReadOnly=${stepsOneToFiveReadOnly}
                         onScoreSelect=${(idx, val) =>
                           setScores((prev) => ({
                             ...prev,
@@ -430,7 +481,7 @@
                         remarks=${remarks}
                         remarkType=${remarkType}
                         attachmentFile=${attachmentFile}
-                        isReadOnly=${isCountersignMode ? true : formReadOnly}
+                        isReadOnly=${stepsOneToFiveReadOnly}
                         onRemarksChange=${setRemarks}
                         onRemarkTypeChange=${setRemarkType}
                         onAttachmentChange=${setAttachmentFile}
@@ -448,7 +499,7 @@
                         acr=${selectedAcr}
                         totalScore=${totalScore}
                         countersignData=${countersignData}
-                        isReadOnly=${formReadOnly}
+                        isReadOnly=${stepSixReadOnly}
                         onChange=${setCountersignData}
                         onSaveDraft=${() =>
                           notify("৬ষ্ঠ অংশের খসড়া সংরক্ষণ করা হয়েছে")}
