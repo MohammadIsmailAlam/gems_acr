@@ -13,7 +13,7 @@
     const [filterId, setFilterId] = useState("");
     const [filterYear, setFilterYear] = useState("");
     const [filterDesig, setFilterDesig] = useState("");
-    const [openMenuKey, setOpenMenuKey] = useState(null);
+    const [openMenu, setOpenMenu] = useState(null); // { key, item, isEvaluatedTab, top, right }
     const menuWrapperRef = useRef(null);
 
     useEffect(() => {
@@ -22,12 +22,23 @@
           menuWrapperRef.current &&
           !menuWrapperRef.current.contains(e.target)
         ) {
-          setOpenMenuKey(null);
+          setOpenMenu(null);
         }
       };
 
+      const handleScrollOrResize = () => {
+        setOpenMenu(null);
+      };
+
       document.addEventListener("click", handleOutsideClick);
-      return () => document.removeEventListener("click", handleOutsideClick);
+      window.addEventListener("scroll", handleScrollOrResize, true);
+      window.addEventListener("resize", handleScrollOrResize);
+
+      return () => {
+        document.removeEventListener("click", handleOutsideClick);
+        window.removeEventListener("scroll", handleScrollOrResize, true);
+        window.removeEventListener("resize", handleScrollOrResize);
+      };
     }, []);
 
     const filteredIncoming = useMemo(
@@ -58,6 +69,32 @@
 
     const rows =
       activeTab === "incoming" ? filteredIncoming : filteredEvaluated;
+
+    const toggleRowMenu = (e, rowKey, item, isEvaluatedTab) => {
+      e.stopPropagation();
+      if (openMenu && openMenu.key === rowKey) {
+        setOpenMenu(null);
+        return;
+      }
+
+      const rect = e.currentTarget.getBoundingClientRect();
+      const menuEstimatedHeight = 52;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const openUpward = spaceBelow < menuEstimatedHeight + 12;
+
+      const top = openUpward
+        ? Math.max(8, rect.top - menuEstimatedHeight - 4)
+        : rect.bottom + 4;
+      const right = Math.max(8, window.innerWidth - rect.right);
+
+      setOpenMenu({
+        key: rowKey,
+        item,
+        isEvaluatedTab,
+        top,
+        right,
+      });
+    };
 
     return html`
       <div ref=${menuWrapperRef}>
@@ -134,7 +171,7 @@
                   type="button"
                   className=${`nav-link ${activeTab === "incoming" ? "active" : ""}`}
                   onClick=${() => {
-                    setOpenMenuKey(null);
+                    setOpenMenu(null);
                     onTabChange("incoming");
                   }}
                 >
@@ -146,7 +183,7 @@
                   type="button"
                   className=${`nav-link ${activeTab === "evaluated" ? "active" : ""}`}
                   onClick=${() => {
-                    setOpenMenuKey(null);
+                    setOpenMenu(null);
                     onTabChange("evaluated");
                   }}
                 >
@@ -178,7 +215,7 @@
                 <tbody>
                   ${rows.map((item, idx) => {
                     const rowKey = `${item.id}-${item.year}`;
-                    const isMenuOpen = openMenuKey === rowKey;
+                    const isMenuOpen = openMenu && openMenu.key === rowKey;
                     const isEvaluatedTab = activeTab === "evaluated";
                     const displayEvalDate =
                       item.countersignDate || item.evalDate || "";
@@ -243,50 +280,18 @@
                             </div>
                           </td>
                         `}
-                        <td className="text-end pe-4 position-relative">
-                          <div className="d-inline-block position-relative">
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-light d-inline-flex align-items-center justify-content-center"
-                              aria-expanded=${isMenuOpen}
-                              title="কার্যক্রম"
-                              style=${{ width: 32, height: 32 }}
-                              onClick=${() =>
-                                setOpenMenuKey(isMenuOpen ? null : rowKey)}
-                            >
-                              <i className="bi bi-three-dots-vertical"></i>
-                            </button>
-
-                            ${isMenuOpen &&
-                            html`
-                              <ul
-                                className="dropdown-menu dropdown-menu-end show shadow-sm border-0 mt-1"
-                                style=${{
-                                  position: "absolute",
-                                  right: 0,
-                                  top: "100%",
-                                  minWidth: 150,
-                                  zIndex: 1050,
-                                }}
-                              >
-                                <li>
-                                  <button
-                                    type="button"
-                                    className="dropdown-item d-flex align-items-center gap-2 py-2"
-                                    onClick=${() => {
-                                      setOpenMenuKey(null);
-                                      onSelectAcr(item, {
-                                        readOnly: isEvaluatedTab,
-                                      });
-                                    }}
-                                  >
-                                    <i className="bi bi-book text-primary"></i>
-                                    <span> বিস্তারিত </span>
-                                  </button>
-                                </li>
-                              </ul>
-                            `}
-                          </div>
+                        <td className="text-end pe-4">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-light d-inline-flex align-items-center justify-content-center border"
+                            aria-expanded=${isMenuOpen}
+                            title="কার্যক্রম"
+                            style=${{ width: 32, height: 32 }}
+                            onClick=${(e) =>
+                              toggleRowMenu(e, rowKey, item, isEvaluatedTab)}
+                          >
+                            <i className="bi bi-three-dots-vertical"></i>
+                          </button>
                         </td>
                       </tr>
                     `;
@@ -296,6 +301,38 @@
             </div>
           </div>
         </div>
+
+        ${openMenu &&
+        html`
+          <ul
+            className="dropdown-menu dropdown-menu-end show shadow border-0 py-1"
+            style=${{
+              position: "fixed",
+              top: `${openMenu.top}px`,
+              right: `${openMenu.right}px`,
+              minWidth: 150,
+              zIndex: 2000,
+              backgroundColor: "#ffffff",
+            }}
+            onClick=${(e) => e.stopPropagation()}
+          >
+            <li>
+              <button
+                type="button"
+                className="dropdown-item d-flex align-items-center gap-2 py-2 px-3"
+                onClick=${() => {
+                  const targetItem = openMenu.item;
+                  const targetReadOnly = openMenu.isEvaluatedTab;
+                  setOpenMenu(null);
+                  onSelectAcr(targetItem, { readOnly: targetReadOnly });
+                }}
+              >
+                <i className="bi bi-book text-primary"></i>
+                <span>বিস্তারিত</span>
+              </button>
+            </li>
+          </ul>
+        `}
       </div>
     `;
   }
