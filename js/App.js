@@ -83,7 +83,7 @@
       createEmptyCountersign(0),
     );
 
-    const [toastMsg, setToastMsg] = useState("");
+    const [toastMsg, setToastMsg] = useState(null);
 
     const isCountersignMode = activePage === "countersign";
     const activeListTab = isCountersignMode ? countersignTab : reviewTab;
@@ -91,9 +91,15 @@
       ? setCountersignTab
       : setReviewTab;
 
-    const notify = (msg) => {
-      setToastMsg(msg);
-      setTimeout(() => setToastMsg(""), 3000);
+    const notify = (msg, type = "success") => {
+      console.log("Toast type:", type);
+
+      setToastMsg({
+        message: msg,
+        type,
+      });
+
+      setTimeout(() => setToastMsg(null), 3000);
     };
 
     const goToHome = () => {
@@ -322,17 +328,23 @@
         html`
           <div
             className="position-fixed top-0 end-0 p-3"
-            style=${{ zIndex: 1080 }}
+            style=${{ zIndex: 1080, minWidth: "280px" }}
           >
             <div
-              className="toast show align-items-center text-bg-success border-0"
+              className=${`toast show align-items-center border-0 shadow ${
+                toastMsg.type === "warning"
+                  ? "text-bg-warning"
+                  : "text-bg-success"
+              }`}
+              role="alert"
             >
               <div className="d-flex">
-                <div className="toast-body">${toastMsg}</div>
+                <div className="toast-body">${toastMsg.message}</div>
+
                 <button
                   type="button"
-                  className="btn-close btn-close-white me-2 m-auto"
-                  onClick=${() => setToastMsg("")}
+                  className="btn-close me-2 m-auto"
+                  onClick=${() => setToastMsg(null)}
                 ></button>
               </div>
             </div>
@@ -471,6 +483,7 @@
                         onSaveDraft=${() => notify("খসড়া সংরক্ষণ করা হয়েছে")}
                         onPrev=${() => setFormStep(3)}
                         onNext=${() => setFormStep(5)}
+                        notify=${notify}
                       />
                     `}
                     ${formStep === 5 &&
