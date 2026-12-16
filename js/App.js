@@ -341,6 +341,21 @@
       }
     };
 
+    const hasAllEvaluationScores = () => {
+      const personalItems = data.CRITERIA_PERSONAL || [];
+      const performanceItems = data.CRITERIA_PERFORMANCE || [];
+
+      const allIndices = [
+        ...personalItems.map((_, idx) => 1 + idx),
+        ...performanceItems.map((_, idx) => 1 + personalItems.length + idx),
+      ];
+
+      return (
+        allIndices.length > 0 &&
+        allIndices.every((qNum) => [1, 2, 3, 4].includes(Number(scores[qNum])))
+      );
+    };
+
     return html`
       <div className="d-flex gems-app-shell">
         ${toastMsg &&
@@ -520,6 +535,7 @@
                         attachmentFile=${attachmentFile}
                         isReadOnly=${stepsOneToFiveReadOnly}
                         showNext=${isCountersignMode}
+                        hasAllEvaluationScores=${hasAllEvaluationScores()}
                         onRemarksChange=${setRemarks}
                         onRemarkTypeChange=${setRemarkType}
                         onAttachmentChange=${setAttachmentFile}
@@ -527,6 +543,7 @@
                         onPrev=${() => setFormStep(4)}
                         onNext=${() => setFormStep(6)}
                         onSubmit=${handleFinalSubmit}
+                        notify=${notify}
                       />
                     `}
                     ${formStep === 6 &&

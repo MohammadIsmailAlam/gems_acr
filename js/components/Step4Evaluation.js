@@ -189,25 +189,20 @@
       });
 
     // Required score validation
-    const allCriteriaIndices = [
+    // Required score validation
+    const allIndices = [
       ...personalItems.map((_, idx) => 1 + idx),
       ...performanceItems.map((_, idx) => perfStartIndex + idx),
     ];
 
-    const isAllScoresProvided = () =>
-      allCriteriaIndices.length > 0 &&
-      allCriteriaIndices.every((qNum) => {
-        const score = Number(scores[qNum]);
-
-        return [1, 2, 3, 4].includes(score);
-      });
+    const hasAllScores =
+      allIndices.length > 0 &&
+      allIndices.every((qNum) => [1, 2, 3, 4].includes(Number(scores[qNum])));
 
     // Save draft validation
     const handleSaveDraft = () => {
-      if (!isAllScoresProvided()) {
-        if (typeof notify === "function") {
-          notify("সকল মূল্যায়নের নম্বর প্রদান করুন", "warning");
-        }
+      if (!hasAllScores) {
+        notify("সকল মূল্যায়নের নম্বর প্রদান করুন", "warning");
         return;
       }
 
@@ -218,7 +213,7 @@
 
     // Next validation
     const handleNext = () => {
-      if (!isAllScoresProvided()) {
+      if (!hasAllScores) {
         if (typeof notify === "function") {
           notify("সকল মূল্যায়নের নম্বর প্রদান করুন", "warning");
         }
@@ -358,10 +353,6 @@
                 <div className="text-muted" style=${{ fontSize: "11px" }}>
                   ১৩/১২/২০২৬
                 </div>
-              </div>
-
-              <div className="text-muted" style=${{ fontSize: "11px" }}>
-                ১৩/১২/২০২৬
               </div>
             `}
 

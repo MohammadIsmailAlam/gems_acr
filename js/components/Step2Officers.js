@@ -272,7 +272,6 @@
                 }}
               />
             </div>
-
             <div className="text-muted" style=${{ fontSize: "11px" }}>
               ১৩/১২/২০২৬
             </div>

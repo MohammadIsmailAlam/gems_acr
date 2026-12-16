@@ -16,6 +16,8 @@
     onPrev,
     onNext,
     onSubmit,
+    hasAllEvaluationScores = false,
+    notify,
   }) {
     const [errors, setErrors] = React.useState({
       remarks: "",
@@ -146,7 +148,13 @@
     };
 
     const handleOpenConfirmModal = () => {
+      if (!hasAllEvaluationScores) {
+        notify("৪র্থ অংশে মূল্যায়নের নম্বর প্রদান আবশ্যক", "warning");
+        return;
+      }
+
       if (!validateFields()) return;
+
       setPassword("");
       setShowPassword(false);
       setPasswordError("");
@@ -318,10 +326,6 @@
                 <div className="text-muted" style=${{ fontSize: "11px" }}>
                   ১৩/১২/২০২৬
                 </div>
-              </div>
-
-              <div className="text-muted" style=${{ fontSize: "11px" }}>
-                ১০/১২/২০২৬
               </div>
             `}
             <div className="fw-bold">${officer.name}</div>
