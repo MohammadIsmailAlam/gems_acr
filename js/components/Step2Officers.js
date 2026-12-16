@@ -246,16 +246,8 @@
 
         <!-- সংযুক্তি -->
         <div className="mb-4" style=${{ maxWidth: 420 }}>
-          <label className="form-label">সংযুক্তি</label>
-
-          <input
-            type="file"
-            className="form-control form-control-sm"
-            multiple
-            disabled=${isReadOnly}
-          />
-
-          <div className="form-text small">ফাইলের সর্বোচ্চ সাইজ ৪ এমবি</div>
+          <div className="form-label">সংযুক্তি:</div>
+          <div className="form-label">কোনো সংযুক্তি নেই</div>
         </div>
 
         <!-- স্বাক্ষর ব্লক -->

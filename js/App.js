@@ -124,9 +124,23 @@
       setSelectedAcr(acr);
       setFormStep(1);
 
-      const shouldBeReadOnly = isCountersignMode
-        ? countersignTab === "evaluated"
-        : Boolean(options.readOnly);
+      // Determine the target page, even when navigation happens
+      // from a different page.
+      const targetMode =
+        options.mode === "countersign"
+          ? "countersign"
+          : options.mode === "review"
+            ? "review"
+            : activePage;
+
+      const targetTab =
+        options.tab ||
+        (targetMode === "countersign" ? countersignTab : reviewTab);
+
+      const shouldBeReadOnly =
+        targetMode === "countersign"
+          ? targetTab === "evaluated"
+          : Boolean(options.readOnly);
 
       setFormReadOnly(shouldBeReadOnly);
 
@@ -134,6 +148,7 @@
         acr && acr.scores && typeof acr.scores === "object"
           ? { ...acr.scores }
           : {};
+
       setScores(loadedScores);
 
       const loadedTotal =
@@ -147,6 +162,7 @@
             );
 
       setRemarks((acr && acr.remarks) || "");
+
       setRemarkType(
         acr && acr.remarkType
           ? {
@@ -158,10 +174,15 @@
               adverse: false,
             },
       );
+
       setAttachmentFile((acr && acr.attachmentFile) || null);
+
       setCountersignData(
         acr && acr.countersignData
-          ? { ...createEmptyCountersign(loadedTotal), ...acr.countersignData }
+          ? {
+              ...createEmptyCountersign(loadedTotal),
+              ...acr.countersignData,
+            }
           : createEmptyCountersign(loadedTotal),
       );
     };
@@ -356,6 +377,40 @@
       );
     };
 
+    const handleNotificationClick = (notification) => {
+      if (notification.type === "rio") {
+        const firstAcr = reviewIncomingList[0];
+
+        if (!firstAcr) {
+          notify("অনুবেদনকারীর পর্যালোচনাধীন কোনো এসিআর নেই", "warning");
+          return;
+        }
+
+        setActivePage("review");
+        setReviewTab("incoming");
+
+        openAcrForm(firstAcr, {
+          mode: "review",
+          tab: "incoming",
+        });
+      } else if (notification.type === "cso") {
+        const firstAcr = countersignIncomingList[0];
+
+        if (!firstAcr) {
+          notify("প্রতিস্বাক্ষরকারীর পর্যালোচনাধীন কোনো এসিআর নেই", "warning");
+          return;
+        }
+
+        setActivePage("countersign");
+        setCountersignTab("incoming");
+
+        openAcrForm(firstAcr, {
+          mode: "countersign",
+          tab: "incoming",
+        });
+      }
+    };
+
     return html`
       <div className="d-flex gems-app-shell">
         ${toastMsg &&
@@ -395,7 +450,11 @@
         />
 
         <div className="flex-grow-1 d-flex flex-column h-100 overflow-hidden">
-          <${Topbar} pendingCount=${topbarPendingCount} onGoHome=${goToHome} />
+          <${Topbar}
+            pendingCount=${2}
+            onGoHome=${goToHome}
+            onNotificationClick=${handleNotificationClick}
+          />
 
           <main className="p-4 gems-scroll-body">
             ${activePage === "home" &&

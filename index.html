@@ -47,7 +47,11 @@
 
     <!-- Components -->
     <script src="./js/components/Sidebar.js"></script>
+
+    <!-- NotificationDrawer must load before Topbar -->
+    <script src="./js/components/NotificationDrawer.js"></script>
     <script src="./js/components/Topbar.js"></script>
+
     <script src="./js/components/AcrListView.js"></script>
     <script src="./js/components/AcrFormHeader.js"></script>
     <script src="./js/components/Step1Medical.js"></script>
@@ -59,6 +63,8 @@
 
     <!-- Root Components -->
     <script src="./js/components/Dashboard.js"></script>
+
+    <!-- App must load last -->
     <script src="./js/App.js"></script>
   </body>
 </html>
