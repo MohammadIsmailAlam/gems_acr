@@ -32,8 +32,8 @@
               src="./assets/3e3bd658-047a-4714-a1ed-02b10d13fa22_profileimages_31f51ea9-aa50-4b73-b5de-c6d385d43a82.jpg"
               alt="Profile Img"
               style=${{
-                width: 50,
-                height: 50,
+                width: 45,
+                height: 45,
                 objectFit: "cover",
               }}
             />
