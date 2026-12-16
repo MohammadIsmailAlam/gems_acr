@@ -343,11 +343,16 @@
             ${isReadOnly &&
             html`
               <div>
-                <div
-                  className="fst-italic text-primary fw-semibold mb-1"
-                  style=${{ fontSize: "16px" }}
-                >
-                  ${officer.name}
+                <div className="mb-1">
+                  <img
+                    src="./assets/abSiddik.png"
+                    alt="Sign Img"
+                    style=${{
+                      width: 150,
+                      height: 80,
+                      objectFit: "fill",
+                    }}
+                  />
                 </div>
 
                 <div className="text-muted" style=${{ fontSize: "11px" }}>

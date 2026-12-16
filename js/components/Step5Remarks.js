@@ -193,12 +193,18 @@
             html`<span className="text-danger ms-1">*</span>`}
           </label>
           <textarea
-            className=${`form-control ${errors.remarks ? "is-invalid" : ""}`}
+            className=${`form-control ${
+              errors.remarks ? "is-invalid" : ""
+            } ${isReadOnly ? "bg-light text-secondary border-0 shadow-none" : ""}`}
             rows="4"
             placeholder=${isReadOnly ? "" : "মন্তব্য লিখুন"}
             value=${remarks}
             readonly=${isReadOnly}
             onChange=${(e) => handleRemarksInput(e.target.value)}
+            style=${{
+              resize: "none",
+              cursor: isReadOnly ? "default" : "text",
+            }}
           ></textarea>
           ${errors.remarks &&
           html`
@@ -297,16 +303,23 @@
             ${isReadOnly &&
             html`
               <div>
-                <div
-                  className="fst-italic text-primary fw-semibold mb-1"
-                  style=${{ fontSize: "16px" }}
-                >
-                  ${officer.name}
+                <div className="mb-1">
+                  <img
+                    src="./assets/abSiddik.png"
+                    alt="Sign Img"
+                    style=${{
+                      width: 150,
+                      height: 80,
+                      objectFit: "fill",
+                    }}
+                  />
                 </div>
+
                 <div className="text-muted" style=${{ fontSize: "11px" }}>
                   ১৩/১২/২০২৬
                 </div>
               </div>
+
               <div className="text-muted" style=${{ fontSize: "11px" }}>
                 ১০/১২/২০২৬
               </div>

@@ -109,11 +109,16 @@
         >
           <div className="small">তারিখ : <strong>১০/১২/২০২৬</strong></div>
           <div className="text-center small">
-            <div
-              className="fst-italic text-primary fw-semibold mb-1"
-              style=${{ fontSize: "16px" }}
-            >
-              ${acr.name}
+            <div className="mb-1">
+              <img
+                src="./assets/nuruvai.png"
+                alt="Sign Img"
+                style=${{
+                  width: 150,
+                  height: 80,
+                  objectFit: "fill",
+                }}
+              />
             </div>
             <div className="text-muted" style=${{ fontSize: "11px" }}>
               ১০/১২/২০২৬
