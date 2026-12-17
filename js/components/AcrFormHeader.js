@@ -10,10 +10,19 @@
               className="col-md-7 d-flex align-items-center gap-3 border-end"
             >
               <div
-                className="rounded bg-primary bg-opacity-10 text-primary fw-bold fs-3 d-flex align-items-center justify-content-center"
-                style=${{ width: 68, height: 68 }}
+                className="rounded-circle overflow-hidden bg-primary bg-opacity-10 text-primary fw-bold fs-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                style=${{ width: 76, height: 76 }}
               >
-                ${acr.name.charAt(0)}
+                ${acr.image
+                  ? html`
+                      <img
+                        src=${acr.image}
+                        alt=${acr.name}
+                        className="w-100 h-100"
+                        style=${{ objectFit: "cover" }}
+                      />
+                    `
+                  : html` ${acr.name.charAt(0)} `}
               </div>
               <div>
                 <h6 className="fw-bold text-primary mb-1">${acr.name}</h6>

@@ -15,6 +15,7 @@ window.GEMS.data = {
       receivedDate: "১০/১২/২০২৬",
       receivedTime: "১২:৩০ পিএম",
       status: "অনুবেদনকারীর মূল্যায়নাধীন",
+      image: "./assets/nuruImg.JPG",
       medical: {
         height: "১.৭২",
         weight: "৭০",
@@ -56,6 +57,7 @@ window.GEMS.data = {
       receivedDate: "০৯/১২/২০২৬",
       receivedTime: "১১:১৫ এএম",
       status: "অনুবেদনকারীর মূল্যায়নাধীন",
+      image: "./assets/toslim.jpg",
       medical: {
         height: "১.৬৮",
         weight: "৬৫",

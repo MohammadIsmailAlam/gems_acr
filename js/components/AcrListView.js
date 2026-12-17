@@ -230,10 +230,23 @@
                         <td>
                           <div className="d-flex align-items-center gap-2">
                             <div
-                              className="rounded bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center"
-                              style=${{ width: 38, height: 38 }}
+                              className="rounded-circle overflow-hidden bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0"
+                              style=${{ width: 42, height: 42 }}
                             >
-                              ${item.name.charAt(0)}
+                              ${item.image
+                                ? html`
+                                    <img
+                                      src=${item.image}
+                                      alt=${item.name}
+                                      className="w-100 h-100"
+                                      style=${{ objectFit: "cover" }}
+                                    />
+                                  `
+                                : html`
+                                    <span className="fw-bold">
+                                      ${item.name.charAt(0)}
+                                    </span>
+                                  `}
                             </div>
                             <div>
                               <div className="text-dark">
