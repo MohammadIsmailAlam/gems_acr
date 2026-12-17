@@ -104,6 +104,7 @@ window.GEMS.data = {
       evalTime: "০৫:০২ পিএম",
       status: "প্রতিস্বাক্ষরকারীর মূল্যায়নাধীন",
       score: 92,
+      image: "./assets/nuruImg.JPG",
       medical: {
         height: "১.৭২",
         weight: "৭০",

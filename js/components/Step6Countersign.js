@@ -168,8 +168,8 @@
           "অনুবেদনকারীর মূল্যায়নের সঙ্গে একমত কি না নির্বাচন করুন";
       }
 
-      if (agreement === "yes" && !String(agreeComment || "").trim()) {
-        nextErrors.agreeComment = "একমত হলে মন্তব্য লেখা আবশ্যক";
+      if (agreement === "no" && !String(agreeComment || "").trim()) {
+        nextErrors.agreeComment = "মন্তব্য লেখা আবশ্যক";
       }
 
       if (isNegativeRemarkMandatory && !String(adverseRemark || "").trim()) {
@@ -273,12 +273,11 @@
                   setErrors((p) => ({
                     ...p,
                     agreement: "",
-                    adverseRemark: "",
+                    agreeComment: "",
                   }));
+
                   updateField({
                     agreement: "yes",
-                    givenMarksBn: defaultScoreBn,
-                    givenMarksWords: defaultScoreWords,
                   });
                 }}
               />
@@ -302,17 +301,9 @@
                     agreement: "",
                     agreeComment: "",
                   }));
+
                   updateField({
                     agreement: "no",
-                    agreeComment: "",
-                    givenMarksBn:
-                      countersignData.givenMarksBn !== undefined
-                        ? countersignData.givenMarksBn
-                        : defaultScoreBn,
-                    givenMarksWords:
-                      countersignData.givenMarksWords !== undefined
-                        ? countersignData.givenMarksWords
-                        : defaultScoreWords,
                   });
                 }}
               />
@@ -326,12 +317,18 @@
         </div>
 
         <!-- একমত হলে মন্তব্য (শুধুমাত্র 'হ্যাঁ' নির্বাচিত হলে প্রদর্শিত হবে) -->
-        ${agreement === "yes" &&
+        ${(agreement === "yes" || agreement === "no") &&
         html`
           <div className="mb-4">
             <label className="form-label">
-              একমত হলে মন্তব্য (যদি থাকে) :
-              <span className="text-danger ms-1">*</span>
+              একমত হলে মন্তব্য
+              ${agreement === "yes"
+                ? " (যদি থাকে)"
+                : html`
+                    (আবশ্যিক)
+                    <span className="text-danger ms-1">*</span>
+                  `}
+              :
             </label>
             <textarea
               className=${`form-control ${errors.agreeComment ? "is-invalid" : ""}`}
