@@ -92,12 +92,17 @@
           </div>
           <div className="col-12">
             <label className="form-label d-block">চিকিৎসা সনদ :</label>
-            <span
-              className="badge bg-info bg-opacity-10 text-primary border border-info px-3 py-2"
+
+            <a
+              href="./assets/medicalRe.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="badge bg-info bg-opacity-10 text-primary border border-info px-3 py-2 text-decoration-none"
+              style=${{ cursor: "pointer", fontSize: "13px" }}
             >
               <i className="bi bi-file-earmark-pdf text-danger me-1"></i>
-              medical_certificate_${safeAcr.rawId || safeAcr.id || "sample"}.pdf
-            </span>
+              medicaRe.pdf
+            </a>
           </div>
         </div>
         <div className="text-end mt-4">
